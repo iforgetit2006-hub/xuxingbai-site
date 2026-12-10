@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">午后咖啡馆的窗边</title>
+  <desc id="desc">暖色咖啡馆里，一杯咖啡、植物与窗外树影。</desc>
+  <defs>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7c8ad"/>
+      <stop offset="1" stop-color="#b9a98e"/>
+    </linearGradient>
+    <linearGradient id="window" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#b8d8d2"/>
+      <stop offset="1" stop-color="#eef0df"/>
+    </linearGradient>
+    <linearGradient id="table" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6f5b46"/>
+      <stop offset="1" stop-color="#4c3d2f"/>
+    </linearGradient>
+    <filter id="soft">
+      <feGaussianBlur stdDeviation="18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#wall)"/>
+  <rect x="82" y="70" width="700" height="490" rx="8" fill="#f2e5ca" opacity=".46"/>
+  <rect x="110" y="96" width="644" height="430" rx="4" fill="url(#window)"/>
+  <path d="M110 360c90-82 150-54 220-102 74-51 155-33 231 28 55 44 116 37 193 14v226H110Z" fill="#77978a" opacity=".72"/>
+  <path d="M164 526c48-183 102-166 128-244 35 95 94 115 176 205 35 39 97 45 176 39H164Z" fill="#95b7a7" opacity=".68"/>
+  <path d="M432 96v430M110 300h644" stroke="#eee8dc" stroke-width="14"/>
+  <ellipse cx="979" cy="590" rx="226" ry="180" fill="#efe4cf" opacity=".4" filter="url(#soft)"/>
+  <path d="M0 616c190-54 378-35 583-15 236 23 398-23 617-62v361H0Z" fill="url(#table)"/>
+  <ellipse cx="555" cy="694" rx="168" ry="28" fill="#2b241e" opacity=".25"/>
+  <path d="M455 598h167v107c0 44-33 76-83 76s-84-32-84-76Z" fill="#f5f0e8"/>
+  <path d="M622 624c91-44 111 94 18 108" fill="none" stroke="#f5f0e8" stroke-width="26"/>
+  <ellipse cx="539" cy="603" rx="84" ry="24" fill="#d8c4a7"/>
+  <ellipse cx="539" cy="605" rx="67" ry="15" fill="#6a4633"/>
+  <path d="M790 665c10-142 112-186 158-282M913 477c-67-45-130-31-161 23 41 42 101 44 161-23ZM883 521c68-61 122-45 158 10-33 44-90 54-158-10Z" fill="#406b58"/>
+  <rect x="822" y="633" width="174" height="103" rx="14" fill="#c17a5e"/>
+  <rect x="839" y="592" width="140" height="61" rx="9" fill="#9e5e49"/>
+  <circle cx="1004" cy="195" r="64" fill="#e9d7b7" opacity=".45"/>
+  <rect width="1200" height="900" fill="#f0a66d" opacity=".05"/>
+</svg>

@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">读苏轼的夜晚</title>
+  <desc id="desc">书桌上放着旧书、茶与纸灯，窗外水墨山形与明月。</desc>
+  <defs>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e7e2cf"/>
+      <stop offset="1" stop-color="#b9c9bd"/>
+    </linearGradient>
+    <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#536d63"/>
+      <stop offset="1" stop-color="#263e38"/>
+    </linearGradient>
+    <radialGradient id="moon">
+      <stop offset="0" stop-color="#fff7d9"/>
+      <stop offset=".5" stop-color="#f2dca3" stop-opacity=".85"/>
+      <stop offset="1" stop-color="#f2dca3" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+    <filter id="shadow"><feDropShadow dx="0" dy="14" stdDeviation="12" flood-color="#283a35" flood-opacity=".24"/></filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#paper)"/>
+  <circle cx="906" cy="175" r="190" fill="url(#moon)"/>
+  <circle cx="906" cy="175" r="64" fill="#fff7dd"/>
+  <path d="M0 470c105-55 187-83 305-43 89 30 167 14 239-51 105-95 195-95 314-13 110 76 208 55 342-2v310H0Z" fill="#9ab3a7" opacity=".5"/>
+  <path d="M0 567c141-82 239-60 349-12 123 54 209 18 323-45 116-63 204-42 299 5 88 44 158 36 229 2v383H0Z" fill="url(#ink)" opacity=".82"/>
+  <path d="M0 674c181-66 275-21 421 10 169 36 273-24 414-64 130-37 224-11 365 33v247H0Z" fill="#718e82"/>
+  <path d="M0 729h1200v171H0Z" fill="#564337"/>
+  <g filter="url(#shadow)">
+    <rect x="180" y="537" width="432" height="193" rx="8" fill="#f5eddd" transform="rotate(-5 396 633)"/>
+    <rect x="223" y="506" width="392" height="181" rx="8" fill="#eee4d1" transform="rotate(3 419 596)"/>
+    <path d="M292 567h242M292 605h192M292 643h220" stroke="#61746c" stroke-width="8" stroke-linecap="round" opacity=".63"/>
+    <path d="M293 676c68-22 132-12 194 28" fill="none" stroke="#bd725a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(710 558)" filter="url(#shadow)">
+    <ellipse cx="93" cy="162" rx="93" ry="20" fill="#3f3027" opacity=".35"/>
+    <path d="M26 56h132l-15 112c-4 28-23 46-51 46s-47-18-51-46Z" fill="#f6efe0"/>
+    <path d="M158 83c70-34 79 78 5 87" fill="none" stroke="#f6efe0" stroke-width="18"/>
+    <ellipse cx="92" cy="57" rx="65" ry="17" fill="#d7c5a9"/>
+    <ellipse cx="92" cy="59" rx="50" ry="10" fill="#6a4c35"/>
+    <path d="M81 26c-16-48 16-79 27-107M102 22c7-45 34-61 47-88" fill="none" stroke="#bcd6c9" stroke-width="7" opacity=".55"/>
+  </g>
+  <g transform="translate(977 484)">
+    <path d="M0 180h133V74L67 0 0 74Z" fill="#f3e7ce"/>
+    <path d="M67 0v74h66" fill="none" stroke="#c9b996" stroke-width="4"/>
+    <path d="M34 112h65M34 138h46" stroke="#8b7d66" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="67" cy="74" r="95" fill="#ffe8ad" opacity=".22" filter="url(#blur)"/>
+  </g>
+  <g fill="#d9b56d" opacity=".7">
+    <circle cx="873" cy="341" r="5"/><circle cx="1060" cy="380" r="8"/><circle cx="1107" cy="285" r="4"/>
+  </g>
+</svg>

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">创意桌面实验场</title>
+  <desc id="desc">米色桌面上摆放书本、色卡、植物、草图和铅笔。</desc>
+  <defs>
+    <linearGradient id="desk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d8c8b1"/>
+      <stop offset="1" stop-color="#bda98d"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="15" flood-color="#4d3f30" flood-opacity=".18"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#desk)"/>
+  <path d="M0 690c285-60 445-19 625 27 206 53 400 5 575-64v247H0Z" fill="#c7b398" opacity=".48"/>
+  <g filter="url(#shadow)" transform="rotate(-8 365 450)">
+    <rect x="109" y="204" width="478" height="565" rx="8" fill="#f8f1e4"/>
+    <rect x="109" y="204" width="54" height="565" fill="#e8d8be"/>
+    <path d="M210 316c107-61 230-47 303 24M209 380h221M209 421h172M210 506h252M210 547h211" stroke="#61766c" stroke-width="12" stroke-linecap="round" opacity=".58"/>
+    <circle cx="333" cy="638" r="48" fill="#ef896e" opacity=".8"/>
+    <path d="M209 714h258" stroke="#d0ae95" stroke-width="22" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#shadow)" transform="rotate(6 821 507)">
+    <rect x="619" y="203" width="407" height="554" rx="12" fill="#eef1e5"/>
+    <rect x="674" y="258" width="296" height="332" rx="4" fill="#fdfbf5"/>
+    <path d="M722 534l74-99 63 65 42-52 76 116Z" fill="#9bbcab"/>
+    <circle cx="889" cy="344" r="43" fill="#f0b268"/>
+    <path d="M674 638h296M674 677h222" stroke="#9eafa7" stroke-width="10" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(732 92) rotate(13)">
+    <rect width="56" height="238" rx="28" fill="#f0c56b"/>
+    <path d="M0 40h56M0 78h56M0 116h56M0 154h56M0 192h56" stroke="#db9f45" stroke-width="10"/>
+    <path d="M28 238l-28 78 56-78Z" fill="#edc28e"/>
+    <path d="M28 238l-8 28 8 26 8-26Z" fill="#3d4039"/>
+  </g>
+  <g>
+    <rect x="885" y="67" width="203" height="100" rx="50" fill="#f5ad8d"/>
+    <rect x="906" y="87" width="162" height="60" rx="30" fill="#f8c6ad"/>
+    <path d="M987 625c-44-163-16-270 55-365M1034 449c-79-30-128 7-154 65 51 37 107 18 154-65ZM1015 533c63-70 119-62 160-17-23 64-79 75-160 17Z" fill="#4d8068"/>
+    <path d="M964 614h94v55c0 41-21 66-47 66s-47-25-47-66Z" fill="#e9ece0"/>
+  </g>
+  <g transform="translate(525 709) rotate(16)">
+    <circle cx="50" cy="50" r="50" fill="#7dc6bd"/>
+    <circle cx="154" cy="50" r="50" fill="#f0b462"/>
+    <circle cx="258" cy="50" r="50" fill="#e98269"/>
+    <circle cx="362" cy="50" r="50" fill="#9e9eb4"/>
+  </g>
+</svg>

@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#f6f4ef">
+    <meta
+      name="description"
+      content="从手机相册、相机或系统分享快速发布个人生活记录。"
+    >
+    <link rel="manifest" href="./site.webmanifest">
+    <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="./assets/images/icon-180.png">
+    <link rel="stylesheet" href="./assets/css/styles.css">
+    <link rel="stylesheet" href="./assets/css/publish.css">
+    <title>快捷发布 · 生活现场</title>
+    <script src="./vendor/supabase.js"></script>
+    <script type="module" src="./assets/js/publish.js"></script>
+  </head>
+  <body class="publish-page">
+    <a class="skip-link" href="#quick-form">跳到发布表单</a>
+
+    <header class="quick-header">
+      <a class="brand" href="./" aria-label="返回生活现场">
+        <span class="brand__mark" aria-hidden="true"></span>
+        <span class="brand__text">IN&nbsp;MOTION</span>
+      </a>
+      <div class="quick-header__actions">
+        <button class="quick-install" type="button" data-install-app hidden>
+          安装到手机
+        </button>
+        <a class="quick-back" href="./">返回首页 ↗</a>
+      </div>
+    </header>
+
+    <main class="quick-shell">
+      <section class="quick-intro">
+        <p class="section-index">QUICK CAPTURE / 01</p>
+        <h1>把这一刻<br>放进生活现场。</h1>
+        <p>
+          从手机相册、相机或系统分享进入这里。照片会先成为草稿，补充一句话后即可发布。
+        </p>
+        <div class="quick-status-row">
+          <span class="quick-status" data-publish-mode>
+            <span class="status-dot" aria-hidden="true"></span>
+            正在检查发布方式
+          </span>
+          <span class="quick-status quick-status--network" data-network-status>
+            在线
+          </span>
+        </div>
+      </section>
+
+      <section class="quick-card quick-auth" data-auth-card hidden>
+        <div>
+          <p class="section-index">CLOUD ACCOUNT</p>
+          <h2>登录后发布到云端</h2>
+          <p data-auth-status>使用邮箱接收一次性登录链接。</p>
+        </div>
+        <form class="quick-auth__form" data-auth-form>
+          <label class="field">
+            <span>邮箱</span>
+            <input
+              name="email"
+              type="email"
+              autocomplete="email"
+              placeholder="you@example.com"
+              required
+            >
+          </label>
+          <button class="button button--primary" type="submit">
+            发送登录链接
+            <span aria-hidden="true">↗</span>
+          </button>
+        </form>
+      </section>
+
+      <section class="quick-card" aria-labelledby="quick-form-title">
+        <div class="quick-card__heading">
+          <div>
+            <p class="section-index">NEW FIELD NOTE</p>
+            <h2 id="quick-form-title" data-form-title>发布新生活</h2>
+          </div>
+          <button class="text-link" type="button" data-reset hidden>
+            清空并新建
+            <span aria-hidden="true">×</span>
+          </button>
+        </div>
+
+        <form id="quick-form" class="quick-form" data-quick-form>
+          <div class="quick-form__row">
+            <label class="field">
+              <span>分类</span>
+              <select name="category">
+                <option value="日常">日常</option>
+                <option value="爱好">爱好</option>
+                <option value="见闻">见闻</option>
+                <option value="感想">感想</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>标题</span>
+              <input
+                name="title"
+                type="text"
+                maxlength="60"
+                placeholder="给这一刻一个名字"
+              >
+            </label>
+          </div>
+
+          <label class="field">
+            <span>生活状态</span>
+            <textarea
+              name="body"
+              rows="5"
+              maxlength="600"
+              placeholder="发生了什么？当时在哪里，心情如何？"
+              data-body-input
+            ></textarea>
+            <small><span data-body-count>0</span> / 600</small>
+          </label>
+
+          <div class="quick-dropzone" data-dropzone>
+            <input
+              id="quick-files"
+              name="media"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/gif"
+              multiple
+              data-file-input
+            >
+            <label for="quick-files" class="quick-dropzone__label">
+              <span class="quick-dropzone__icon" aria-hidden="true">＋</span>
+              <strong>选择照片或拍照</strong>
+              <span>也可以把最多 6 张照片拖到这里</span>
+            </label>
+          </div>
+
+          <div class="quick-previews" data-preview-list aria-live="polite"></div>
+          <p class="quick-file-note" data-file-note>支持 JPG、PNG、WebP、GIF，提交前自动压缩。</p>
+
+          <div class="quick-form__actions">
+            <button class="button button--soft" type="button" data-save-draft>
+              保存草稿
+              <span aria-hidden="true">⌑</span>
+            </button>
+            <button class="button button--primary" type="submit" data-publish-button>
+              发布到生活现场
+              <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+          <p class="form-message" data-form-status aria-live="polite"></p>
+        </form>
+      </section>
+
+      <section class="quick-card quick-drafts" aria-labelledby="draft-title">
+        <div class="quick-card__heading">
+          <div>
+            <p class="section-index">LOCAL DRAFTS</p>
+            <h2 id="draft-title">未发布草稿</h2>
+          </div>
+          <span class="quick-count" data-draft-count>0</span>
+        </div>
+        <div class="quick-draft-list" data-draft-list>
+          <p class="message-empty">还没有草稿。</p>
+        </div>
+      </section>
+
+      <section class="quick-help">
+        <div>
+          <p class="section-index">SHARE FROM PHONE</p>
+          <h2>从相册分享给“生活现场”</h2>
+        </div>
+        <p>
+          安装到手机桌面后，可以在相册或微信中点击分享，选择“生活现场”，照片会直接进入这个页面。iPhone 若不支持系统分享目标，可使用相册正常选图上传。
+        </p>
+      </section>
+    </main>
+
+    <footer class="quick-footer">
+      <a href="./">返回个人网站</a>
+      <span>你的照片只会在发布时写入所配置的存储服务。</span>
+    </footer>
+  </body>
+</html>

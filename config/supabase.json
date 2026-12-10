@@ -1,0 +1,10 @@
+{
+  "url": "",
+  "anonKey": "",
+  "tables": {
+    "posts": "life_posts",
+    "messages": "community_messages"
+  },
+  "storageBucket": "life-media",
+  "messageLimit": 50
+}

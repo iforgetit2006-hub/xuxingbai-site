@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" role="img" aria-labelledby="title desc">
+  <title id="title">Xuxingbai · 生活现场</title>
+  <desc id="desc">浅色、清新而专业的个人 3D 网站社交分享封面。</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f7f4ee"/>
+      <stop offset=".6" stop-color="#e2eee8"/>
+      <stop offset="1" stop-color="#cfe6dd"/>
+    </linearGradient>
+    <radialGradient id="orb" cx="35%" cy="28%">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset=".2" stop-color="#dff5ed"/>
+      <stop offset=".62" stop-color="#8fc7b4"/>
+      <stop offset="1" stop-color="#477e6c"/>
+    </radialGradient>
+    <filter id="shadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="28" stdDeviation="35" flood-color="#39715f" flood-opacity=".22"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <g opacity=".22" stroke="#527c6e">
+    <path d="M0 78h1200M0 156h1200M0 234h1200M0 312h1200M0 390h1200M0 468h1200M0 546h1200"/>
+    <path d="M78 0v630M156 0v630M234 0v630M312 0v630M390 0v630M468 0v630M546 0v630M624 0v630M702 0v630M780 0v630M858 0v630M936 0v630M1014 0v630M1092 0v630"/>
+  </g>
+  <g filter="url(#shadow)">
+    <circle cx="946" cy="309" r="178" fill="url(#orb)"/>
+    <ellipse cx="946" cy="309" rx="251" ry="104" fill="none" stroke="#537f6f" stroke-width="1.5" transform="rotate(-18 946 309)"/>
+    <ellipse cx="946" cy="309" rx="251" ry="104" fill="none" stroke="#f47a62" stroke-width="1.5" opacity=".7" transform="rotate(28 946 309)"/>
+  </g>
+  <circle cx="1134" cy="127" r="12" fill="#f47a62"/>
+  <text x="82" y="124" fill="#4f665e" font-family="Arial, sans-serif" font-size="16" font-weight="700" letter-spacing="4">FORTY / WORK AWAY / FOOTBALL / GUITAR / SU SHI</text>
+  <text x="78" y="320" fill="#18312c" font-family="Georgia, serif" font-size="86" letter-spacing="-4">Xuxingbai</text>
+  <text x="82" y="398" fill="#18312c" font-family="Arial, sans-serif" font-size="40" font-weight="600" letter-spacing="-2">生活现场.</text>
+  <text x="84" y="480" fill="#687670" font-family="Arial, sans-serif" font-size="20">Work away · Football · Guitar · Reading Su Shi</text>
+  <path d="M82 535h187" stroke="#4f9b83" stroke-width="2"/>
+  <text x="82" y="570" fill="#4f665e" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3">LIBRA · INFJ · IN MOTION</text>
+</svg>

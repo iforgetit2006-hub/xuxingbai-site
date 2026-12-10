@@ -1,0 +1,26 @@
+[
+  {
+    "id": "weekend-xi",
+    "year": "2026",
+    "title": "WEEKEND XI / 周末十一人",
+    "summary": "记录异地生活中的固定球局、队友，以及四十岁仍然认真奔跑的理由。",
+    "meta": "FOOTBALL · COMMUNITY / PERSONAL",
+    "link": "#life"
+  },
+  {
+    "id": "six-strings",
+    "year": "2025",
+    "title": "SIX STRINGS / 六弦练习室",
+    "summary": "不设截止日期的吉他练习日志，收录和弦、旋律和下班后的安静时间。",
+    "meta": "GUITAR · PRACTICE / ONGOING",
+    "link": "#community"
+  },
+  {
+    "id": "dongpo-notes",
+    "year": "2025",
+    "title": "DONGPO NOTES / 东坡手记",
+    "summary": "从苏轼的诗词与生活态度出发，整理关于工作、迁徙和中年节奏的阅读笔记。",
+    "meta": "READING · REFLECTION / PERSONAL",
+    "link": "#about"
+  }
+]

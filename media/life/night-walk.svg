@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">夜色中的城市小路</title>
+  <desc id="desc">深青色夜色中，暖色路灯照亮一条安静的小路。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#173a3d"/>
+      <stop offset=".72" stop-color="#32595a"/>
+      <stop offset="1" stop-color="#7a8170"/>
+    </linearGradient>
+    <radialGradient id="light">
+      <stop offset="0" stop-color="#ffbf68" stop-opacity=".92"/>
+      <stop offset=".34" stop-color="#ffbf68" stop-opacity=".32"/>
+      <stop offset="1" stop-color="#ffbf68" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="road" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4b5d59"/>
+      <stop offset="1" stop-color="#263b3c"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#sky)"/>
+  <circle cx="901" cy="140" r="56" fill="#edf2d3" opacity=".9"/>
+  <circle cx="901" cy="140" r="104" fill="#dae7cc" opacity=".09"/>
+  <path d="M0 552c140-73 262-49 390-96 149-54 239-10 342 49 156 90 293 19 468-25v420H0Z" fill="#1e4141"/>
+  <path d="M0 645c159-55 275-31 412-17 221 23 409 24 788-61v333H0Z" fill="url(#road)"/>
+  <path d="M550 900c54-206 62-323 105-366 34 92 56 214 101 366Z" fill="#7a8478" opacity=".58"/>
+  <path d="M171 537V163M171 167h-63M171 270h72M171 402h-45" stroke="#182f30" stroke-width="15" stroke-linecap="round"/>
+  <circle cx="108" cy="167" r="29" fill="#ffcc77"/>
+  <circle cx="108" cy="167" r="160" fill="url(#light)"/>
+  <path d="M997 550V133M997 140h60M997 288h-72" stroke="#172d2e" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="1057" cy="140" r="31" fill="#ffc466"/>
+  <circle cx="1057" cy="140" r="172" fill="url(#light)"/>
+  <g fill="#2e5a50">
+    <path d="M82 521c20-198 154-267 260-195-63 98-147 160-260 195Z"/>
+    <path d="M1078 513c-2-171-105-244-210-180 37 84 116 153 210 180Z"/>
+    <path d="M378 507c26-116 92-157 167-129-16 72-71 118-167 129Z"/>
+  </g>
+  <g fill="#b7d7b0" opacity=".6">
+    <circle cx="116" cy="496" r="11"/>
+    <circle cx="140" cy="466" r="8"/>
+    <circle cx="102" cy="455" r="7"/>
+    <circle cx="933" cy="494" r="10"/>
+    <circle cx="972" cy="449" r="8"/>
+  </g>
+  <rect width="1200" height="900" fill="#1a6c70" opacity=".08"/>
+</svg>

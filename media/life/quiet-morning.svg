@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">清晨光线</title>
+  <desc id="desc">柔和晨光穿过窗户，落在床单与树叶上的抽象画面。</desc>
+  <defs>
+    <linearGradient id="morning" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f8e7cf"/>
+      <stop offset=".58" stop-color="#d9e4d8"/>
+      <stop offset="1" stop-color="#9fb9ad"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff9e9" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#fff9e9" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="blur">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#morning)"/>
+  <rect x="79" y="68" width="510" height="466" rx="6" fill="#ecf1e4" opacity=".56"/>
+  <path d="M100 501V91h468v410M100 304h468M335 91v410" fill="none" stroke="#f8f3e9" stroke-width="17"/>
+  <circle cx="937" cy="141" r="205" fill="#ffecc5" opacity=".45" filter="url(#blur)"/>
+  <path d="M661 0h539L878 900H340Z" fill="url(#beam)" opacity=".5"/>
+  <path d="M0 594c167-65 276-33 400-8 236 49 397-136 587-84 87 24 159 8 213-20v418H0Z" fill="#e8e6da"/>
+  <path d="M0 674c172-34 277 28 447 53 223 33 314-109 509-124 87-7 167 13 244 33v264H0Z" fill="#c8d8ce"/>
+  <path d="M0 765c220-80 336 63 577 49 224-13 383-130 623-113v199H0Z" fill="#f7f2e4" opacity=".8"/>
+  <g fill="#6d9880">
+    <path d="M993 615c-51-154 39-269 139-294-8 103-50 202-139 294Z"/>
+    <path d="M1018 626c42-122 119-180 202-168-20 80-82 142-202 168Z"/>
+    <path d="M968 641c-84-71-164-75-226-26 43 61 121 72 226 26Z"/>
+  </g>
+  <g fill="#f5c9a8" opacity=".55">
+    <circle cx="178" cy="740" r="35"/>
+    <circle cx="237" cy="780" r="14"/>
+    <circle cx="521" cy="642" r="20"/>
+  </g>
+  <rect width="1200" height="900" fill="#f1b98e" opacity=".05"/>
+</svg>

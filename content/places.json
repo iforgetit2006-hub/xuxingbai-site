@@ -1,0 +1,102 @@
+[
+  {
+    "id": "home",
+    "name": "家",
+    "subtitle": "放松与重新出发",
+    "description": "不急着证明什么的地方。做饭、整理、听音乐，也允许自己什么都不做。",
+    "target": "#life",
+    "position": { "x": -4.9, "z": 1.45 },
+    "walkPosition": { "x": -4.5, "z": 2.15 },
+    "labelHeight": 1.8
+  },
+  {
+    "id": "company",
+    "name": "公司",
+    "subtitle": "外企与长期主义",
+    "description": "专业、协作和持续解决问题的地方。工作不是全部，但它构成了生活的重要坐标。",
+    "target": "#about",
+    "position": { "x": 4.7, "z": -0.7 },
+    "walkPosition": { "x": 4.1, "z": -0.05 },
+    "labelHeight": 2.9
+  },
+  {
+    "id": "football",
+    "name": "球场",
+    "subtitle": "四十岁仍然奔跑",
+    "description": "夜场、队友和一场认真的比赛。喜欢梅西，也喜欢足球带来的直接与纯粹。",
+    "target": "#works",
+    "position": { "x": 0.2, "z": 4.35 },
+    "walkPosition": { "x": 0.2, "z": 3.05 },
+    "labelHeight": 1.25
+  },
+  {
+    "id": "mall",
+    "name": "商场",
+    "subtitle": "城市生活的公共客厅",
+    "description": "吃饭、散步、观察人群。陌生城市里的日常感，常常从这些普通空间开始。",
+    "target": "#life",
+    "position": { "x": 5.65, "z": 2.05 },
+    "walkPosition": { "x": 5.0, "z": 2.75 },
+    "labelHeight": 1.75
+  },
+  {
+    "id": "cinema",
+    "name": "电影院",
+    "subtitle": "两小时的另一种人生",
+    "description": "灯光暗下来以后，暂时离开自己的视角，进入别人的故事。",
+    "target": "#works",
+    "position": { "x": 2.5, "z": 4.5 },
+    "walkPosition": { "x": 2.5, "z": 3.8 },
+    "labelHeight": 1.7
+  },
+  {
+    "id": "music",
+    "name": "琴房",
+    "subtitle": "六根弦上的下班时间",
+    "description": "不追求完成一首完整的曲子。几个和弦反复切换，房间就有了新的节奏。",
+    "target": "#community",
+    "position": { "x": -3.25, "z": 3.75 },
+    "walkPosition": { "x": -3.1, "z": 4.45 },
+    "labelHeight": 1.65
+  },
+  {
+    "id": "study",
+    "name": "读书房",
+    "subtitle": "与苏轼隔空交谈",
+    "description": "读诗、做笔记，也整理那些暂时没有答案的问题。",
+    "target": "#about",
+    "position": { "x": -1.55, "z": -1.25 },
+    "walkPosition": { "x": -1.55, "z": -0.55 },
+    "labelHeight": 1.55
+  },
+  {
+    "id": "solitude",
+    "name": "独处的地方",
+    "subtitle": "一个人恢复秩序",
+    "description": "不需要社交，也不需要解释。安静地待一会儿，让思绪重新落到自己的位置上。",
+    "target": "#about",
+    "position": { "x": -5.8, "z": 4.4 },
+    "walkPosition": { "x": -5.3, "z": 3.75 },
+    "labelHeight": 2.05
+  },
+  {
+    "id": "river",
+    "name": "大河",
+    "subtitle": "把复杂的事放远一点",
+    "description": "水面让时间显得更长。很多想不通的事情，在河边走一走就有了新的比例。",
+    "target": "#life",
+    "position": { "x": -0.4, "z": -4.15 },
+    "walkPosition": { "x": -0.4, "z": -3.02 },
+    "labelHeight": 0.65
+  },
+  {
+    "id": "mountains",
+    "name": "大山",
+    "subtitle": "尺度、沉默与远方",
+    "description": "山提醒我，生活不只有眼前的任务。保持敬畏，也保持继续往前走的耐心。",
+    "target": "#life",
+    "position": { "x": 5.4, "z": -5.15 },
+    "walkPosition": { "x": 5.2, "z": -4.1 },
+    "labelHeight": 3.25
+  }
+]

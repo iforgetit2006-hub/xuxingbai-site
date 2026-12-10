@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">下班后的吉他时间</title>
+  <desc id="desc">暖色台灯下，一把木吉他和乐谱安静地放在房间里。</desc>
+  <defs>
+    <linearGradient id="room" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d7c8b0"/>
+      <stop offset=".62" stop-color="#8d745b"/>
+      <stop offset="1" stop-color="#4d4a40"/>
+    </linearGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#d89b5f"/>
+      <stop offset="1" stop-color="#8a4d2d"/>
+    </linearGradient>
+    <radialGradient id="lamp">
+      <stop offset="0" stop-color="#fff4c9" stop-opacity=".95"/>
+      <stop offset=".4" stop-color="#ffd78a" stop-opacity=".36"/>
+      <stop offset="1" stop-color="#ffd78a" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="20" stdDeviation="20" flood-color="#2d2018" flood-opacity=".4"/></filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#room)"/>
+  <circle cx="255" cy="188" r="330" fill="url(#lamp)"/>
+  <path d="M197 393h117l-31-156H228Z" fill="#c6a76d"/>
+  <path d="M253 393v280" stroke="#4e4338" stroke-width="14"/>
+  <ellipse cx="253" cy="681" rx="110" ry="24" fill="#40372f"/>
+  <path d="M0 647c188-34 345-22 571 20 223 42 414-3 629-58v291H0Z" fill="#54493e"/>
+  <g transform="rotate(13 670 565)" filter="url(#shadow)">
+    <path d="M584 229h106v333c0 54-27 85-53 85s-53-31-53-85Z" fill="#7b4e33"/>
+    <path d="M584 241h106v75H584Z" fill="#352f2b"/>
+    <g stroke="#d7c896" stroke-width="2">
+      <path d="M596 250v335M606 250v362M616 250v381M627 250v389M638 250v381M648 250v362M658 250v335M668 250v300"/>
+    </g>
+    <path d="M638 647c-176-4-248 117-201 198 37 64 132 66 190 17 45-37 53-108 11-215Z" fill="url(#wood)"/>
+    <path d="M638 647c111 13 170 84 169 173-1 89-89 125-169 73Z" fill="#a8663b"/>
+    <circle cx="621" cy="777" r="53" fill="#3b2b22"/>
+    <circle cx="621" cy="777" r="22" fill="#d6a35f"/>
+    <path d="M602 704h79M602 731h79M602 758h79M602 785h79M602 812h79" stroke="#ecd9a8" stroke-width="4"/>
+  </g>
+  <g transform="rotate(-8 920 675)" filter="url(#shadow)">
+    <rect x="772" y="515" width="294" height="353" rx="7" fill="#f4eddd"/>
+    <path d="M816 581h193M816 620h146M816 659h178M816 698h127" stroke="#6a756d" stroke-width="8" stroke-linecap="round" opacity=".58"/>
+    <path d="M842 756c70-38 122-34 168 9" fill="none" stroke="#dd8268" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g fill="#f2c56d" opacity=".65">
+    <circle cx="973" cy="280" r="8"/><circle cx="1028" cy="343" r="5"/><circle cx="932" cy="382" r="4"/>
+  </g>
+</svg>

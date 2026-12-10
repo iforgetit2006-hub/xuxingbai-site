@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
+  <title id="title">夜场足球</title>
+  <desc id="desc">绿色灯光球场、足球和四十号球衣，表现出四十岁仍热爱奔跑的夜场足球。</desc>
+  <defs>
+    <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#152f35"/>
+      <stop offset=".52" stop-color="#315f59"/>
+      <stop offset="1" stop-color="#668e6e"/>
+    </linearGradient>
+    <linearGradient id="pitch" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#4d9468"/>
+      <stop offset="1" stop-color="#27624b"/>
+    </linearGradient>
+    <radialGradient id="flood">
+      <stop offset="0" stop-color="#fff8cf" stop-opacity=".9"/>
+      <stop offset=".3" stop-color="#f7f0ae" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#f7f0ae" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="shadow"><feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#0b2018" flood-opacity=".36"/></filter>
+  </defs>
+  <rect width="1200" height="900" fill="url(#night)"/>
+  <path d="M0 337h1200v563H0Z" fill="url(#pitch)"/>
+  <g fill="none" stroke="#d8eee1" stroke-width="4" opacity=".62">
+    <path d="M0 521h1200M600 337v563"/>
+    <circle cx="600" cy="604" r="138"/>
+    <path d="M0 688h206v232M1200 688H994v232"/>
+  </g>
+  <path d="M70 316L235 70M1130 316L965 70" stroke="#1d3535" stroke-width="13"/>
+  <rect x="157" y="44" width="183" height="52" rx="9" fill="#edf0d8"/>
+  <rect x="860" y="44" width="183" height="52" rx="9" fill="#edf0d8"/>
+  <circle cx="249" cy="70" r="330" fill="url(#flood)"/>
+  <circle cx="951" cy="70" r="330" fill="url(#flood)"/>
+  <g filter="url(#shadow)">
+    <path d="M475 293c63-76 184-99 257-24l-45 401c-53 61-137 66-197 11Z" fill="#f3efe0" opacity=".96"/>
+    <path d="M501 306c57-52 150-66 205-15l-19 138-171 7Z" fill="#c9564d"/>
+    <text x="603" y="515" fill="#2b5145" font-family="Arial, sans-serif" font-size="170" font-weight="700" text-anchor="middle">40</text>
+    <path d="M482 341c-96 54-124 133-112 224M723 338c88 65 117 152 102 238" fill="none" stroke="#f3efe0" stroke-width="28" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(833 625)" filter="url(#shadow)">
+    <circle cx="102" cy="102" r="102" fill="#f8f2df"/>
+    <path d="M102 48l51 37-19 60h-64l-19-60Z" fill="#234d42"/>
+    <path d="M102 48v-28M153 85l52-15M134 145l31 51M70 145l-31 51M51 85L-1 70" stroke="#234d42" stroke-width="12"/>
+  </g>
+  <g fill="#efe6bd" opacity=".6">
+    <circle cx="168" cy="640" r="5"/><circle cx="311" cy="402" r="4"/><circle cx="1050" cy="487" r="6"/><circle cx="916" cy="365" r="4"/>
+  </g>
+</svg>
