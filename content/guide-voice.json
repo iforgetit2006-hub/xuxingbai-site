@@ -1,0 +1,19 @@
+{
+  "voice": "zh-CN-YunxiNeural",
+  "files": {
+    "嗨，欢迎来到我的空间！我是阿衡，你的 3D 生活导游，很高兴见到你。": "./media/voice/intro-1.mp3",
+    "这里可以逛书房、琴房、球场和家里的日常。想去哪里，我带你去！": "./media/voice/intro-2.mp3",
+    "先从这里开始。右边是我的 3D 生活坐标，它会随着鼠标轻轻转动。": "./media/voice/section-top.mp3",
+    "这里放着周末、夜场足球、吉他练习和安静阅读的时刻。": "./media/voice/section-life.mp3",
+    "坐下来聊聊吧。聊球、音乐、阅读，或者最近生活里的变化都可以。": "./media/voice/section-community.mp3",
+    "这些不是宏大的项目，只是我愿意长期留下来的练习与记录。": "./media/voice/section-works.mp3",
+    "我更在意平衡、真实和深度，也愿意把日常慢慢记录下来。": "./media/voice/section-about.mp3",
+    "如果想认识一下，可以在交流区打个招呼。足球、音乐和阅读都是很好的开场。": "./media/voice/section-contact.mp3",
+    "第一站是生活现场。这里比简历更能说明我是一个怎样的人。": "./media/voice/tour-1.mp3",
+    "第二站是交流区。不需要急着表达，慢慢留下一句话就好。": "./media/voice/tour-2.mp3",
+    "接下来是长期练习：周末球局、六弦练习和阅读手记。": "./media/voice/tour-3.mp3",
+    "这一站关于我：兴趣、日常，以及持续寻找自己的节奏。": "./media/voice/tour-4.mp3",
+    "导览到这里。如果愿意，可以来信聊聊球、琴或者生活。": "./media/voice/tour-5.mp3",
+    "嗨，又见面啦！今天想先逛球场、书房还是琴房？": "./media/voice/reopen.mp3"
+  }
+}

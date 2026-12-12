@@ -53,7 +53,12 @@ export async function initGuideGuide() {
   let introPlayed = false;
   const introTimers = [];
   const speech = "speechSynthesis" in window ? window.speechSynthesis : null;
+  const guideAudio = new Audio();
+  guideAudio.preload = "auto";
   let voices = speech?.getVoices?.() || [];
+  let voiceFiles = {};
+  let voiceManifestReady = false;
+  let pendingVoiceText = "";
   let voiceEnabled = true;
   try {
     voiceEnabled = window.localStorage.getItem("guide-voice-enabled") !== "off";
@@ -77,7 +82,33 @@ export async function initGuideGuide() {
   }
 
   function speakMessage(text) {
-    if (!speech || !voiceEnabled || !isOpen || !text) return;
+    if (!voiceEnabled || !isOpen || !text) return;
+    pendingVoiceText = text;
+    guideAudio.pause();
+    speech?.cancel();
+    if (!voiceManifestReady) {
+      voiceManifestPromise.finally(() => {
+        if (isOpen && voiceEnabled && pendingVoiceText === text) {
+          speakMessage(text);
+        }
+      });
+      return;
+    }
+    const audioPath = voiceFiles[text];
+    if (audioPath) {
+      guideAudio.src = audioPath;
+      guideAudio.play().then(
+        () => {
+          speech?.cancel();
+          updateVoiceButton();
+        },
+        () => {
+          if (voiceButton) voiceButton.textContent = "点此播放声音";
+        },
+      );
+      return;
+    }
+    if (!speech) return;
     speech.cancel();
     const utterance = new SpeechSynthesisUtterance(
       String(text).replace(/\s+/g, " ").trim(),
@@ -91,6 +122,21 @@ export async function initGuideGuide() {
     speech.speak(utterance);
   }
 
+  const voiceManifestPromise = fetch("./content/guide-voice.json", {
+    cache: "no-store",
+  })
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((manifest) => {
+      voiceFiles = manifest.files || {};
+      voiceManifestReady = true;
+    })
+    .catch(() => {
+      voiceManifestReady = true;
+    });
+
   if (speech) {
     speech.addEventListener?.("voiceschanged", () => {
       voices = speech.getVoices();
@@ -99,6 +145,10 @@ export async function initGuideGuide() {
   if (voiceButton) {
     if (!speech) voiceButton.hidden = true;
     voiceButton.addEventListener("click", () => {
+      if (voiceEnabled && voiceButton.textContent === "点此播放声音") {
+        speakMessage(message.textContent);
+        return;
+      }
       voiceEnabled = !voiceEnabled;
       try {
         window.localStorage.setItem("guide-voice-enabled", voiceEnabled ? "on" : "off");
@@ -106,7 +156,10 @@ export async function initGuideGuide() {
         // Ignore unavailable browser storage.
       }
       updateVoiceButton();
-      if (!voiceEnabled) speech?.cancel();
+      if (!voiceEnabled) {
+        speech?.cancel();
+        guideAudio.pause();
+      }
       else speakMessage(message.textContent);
     });
   }
@@ -114,7 +167,7 @@ export async function initGuideGuide() {
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-25")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-26")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
@@ -149,6 +202,7 @@ export async function initGuideGuide() {
     launcher.setAttribute("aria-expanded", "false");
     avatar3dController?.setActive(false);
     speech?.cancel();
+    guideAudio.pause();
   };
 
   const setMessage = (text) => {
@@ -279,6 +333,7 @@ export async function initGuideGuide() {
       avatar3dController?.dispose();
       introTimers.forEach((timer) => window.clearTimeout(timer));
       speech?.cancel();
+      guideAudio.pause();
       window.cancelAnimationFrame(pointerFrame);
     },
     { once: true },

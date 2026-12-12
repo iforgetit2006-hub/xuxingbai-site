@@ -1,6 +1,6 @@
-import { initLifeMap } from "./three-scene.js?v=20261212-25";
-import { createStore } from "./store.js?v=20261212-25";
-import { initGuideGuide } from "./guide.js?v=20261212-25";
+import { initLifeMap } from "./three-scene.js?v=20261212-26";
+import { createStore } from "./store.js?v=20261212-26";
+import { initGuideGuide } from "./guide.js?v=20261212-26";
 
 const state = {
   site: null,

@@ -1,4 +1,4 @@
-const CACHE_VERSION = "in-motion-app-v2026-12-12-25";
+const CACHE_VERSION = "in-motion-app-v2026-12-12-26";
 const SHARE_CACHE = "in-motion-share-v1";
 
 const APP_SHELL = [
@@ -22,12 +22,27 @@ const APP_SHELL = [
   "./assets/images/icon-512.png",
   "./media/guide/anime-guide.svg",
   "./media/guide/cartoon-guide.webp",
+  "./media/voice/intro-1.mp3",
+  "./media/voice/intro-2.mp3",
+  "./media/voice/reopen.mp3",
+  "./media/voice/section-top.mp3",
+  "./media/voice/section-life.mp3",
+  "./media/voice/section-community.mp3",
+  "./media/voice/section-works.mp3",
+  "./media/voice/section-about.mp3",
+  "./media/voice/section-contact.mp3",
+  "./media/voice/tour-1.mp3",
+  "./media/voice/tour-2.mp3",
+  "./media/voice/tour-3.mp3",
+  "./media/voice/tour-4.mp3",
+  "./media/voice/tour-5.mp3",
   "./vendor/three.module.min.js",
   "./vendor/supabase.js",
   "./vendor/GLTFLoader.js",
   "./vendor/utils/BufferGeometryUtils.js",
   "./content/site.json",
   "./content/guide.json",
+  "./content/guide-voice.json",
   "./content/life.json",
   "./content/places.json",
   "./content/works.json",
