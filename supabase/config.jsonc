@@ -1,0 +1,13 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "personal-3d-life-site",
+  "auth": {
+    "site_url": "https://xuxingbai.com.cn",
+    "additional_redirect_urls": [
+      "https://xuxingbai.com.cn/**",
+      "https://www.xuxingbai.com.cn/**",
+      "http://127.0.0.1:3000/**",
+      "http://localhost:3000/**"
+    ]
+  }
+}

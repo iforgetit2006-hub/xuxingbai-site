@@ -35,15 +35,17 @@ create index if not exists community_messages_created_at_idx
 alter table public.life_posts enable row level security;
 alter table public.community_messages enable row level security;
 
-grant select on public.life_posts to anon, authenticated;
+revoke select on public.life_posts from anon;
+grant select on public.life_posts to authenticated;
 grant insert, update, delete on public.life_posts to authenticated;
 grant select on public.community_messages to anon, authenticated;
 grant insert, update, delete on public.community_messages to authenticated;
 
 drop policy if exists "Public can read life posts" on public.life_posts;
-create policy "Public can read life posts"
+drop policy if exists "Signed-in users can read life posts" on public.life_posts;
+create policy "Signed-in users can read life posts"
   on public.life_posts for select
-  to anon, authenticated
+  to authenticated
   using (true);
 
 drop policy if exists "Users can create their own life posts" on public.life_posts;
@@ -94,7 +96,7 @@ insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_typ
 values (
   'life-media',
   'life-media',
-  true,
+  false,
   5242880,
   array['image/jpeg', 'image/png', 'image/webp', 'image/gif']
 )
@@ -105,9 +107,10 @@ set
   allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "Public can read life media" on storage.objects;
-create policy "Public can read life media"
+drop policy if exists "Signed-in users can read life media" on storage.objects;
+create policy "Signed-in users can read life media"
   on storage.objects for select
-  to public
+  to authenticated
   using (bucket_id = 'life-media');
 
 drop policy if exists "Users can upload life media" on storage.objects;

@@ -1,6 +1,6 @@
 {
-  "url": "",
-  "anonKey": "",
+  "url": "https://vgxeultcoxschhxmtnsy.supabase.co",
+  "anonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZneGV1bHRjb3hzY2hoeG10bnN5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwMTg2MDIsImV4cCI6MjExMjU5NDYwMn0.O99gNUx6AxIiF-JyxMYgdbUkaR81Fd_1BbllfO6E-rY",
   "tables": {
     "posts": "life_posts",
     "messages": "community_messages"

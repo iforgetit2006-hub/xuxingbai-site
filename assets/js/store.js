@@ -176,11 +176,41 @@ function createSupabaseStore(config) {
   const messagesTable = config.tables?.messages || "community_messages";
   const bucket = config.storageBucket || "life-media";
   const messageLimit = Number(config.messageLimit) || 50;
+  const signedUrlTtl = 60 * 60;
 
   async function currentUser() {
     const { data, error } = await client.auth.getUser();
     if (error) return null;
     return data.user ?? null;
+  }
+
+  async function signImagePaths(paths) {
+    const values = (Array.isArray(paths) ? paths : []).filter(Boolean);
+    const signed = await Promise.all(
+      values.map(async (path) => {
+        if (/^https?:\/\//i.test(path)) return path;
+        const { data, error } = await client.storage
+          .from(bucket)
+          .createSignedUrl(path, signedUrlTtl);
+        if (error) throw error;
+        return data?.signedUrl || "";
+      }),
+    );
+    return signed.filter(Boolean);
+  }
+
+  async function withSignedImages(row) {
+    const paths =
+      Array.isArray(row.image_urls) && row.image_urls.length
+        ? row.image_urls
+        : row.image_url
+          ? [row.image_url]
+          : [];
+    if (!paths.length) return row;
+    return {
+      ...row,
+      image_urls: await signImagePaths(paths),
+    };
   }
 
   return {
@@ -196,7 +226,8 @@ function createSupabaseStore(config) {
         .order("created_at", { ascending: false })
         .limit(100);
       if (error) throw error;
-      return (data || []).map(normalizeRemotePost);
+      const rows = await Promise.all((data || []).map(withSignedImages));
+      return rows.map(normalizeRemotePost);
     },
 
     async addPost({ title, body, category, imageFile, imageFiles }) {
@@ -211,7 +242,7 @@ function createSupabaseStore(config) {
       if (!user) throw new Error("请先通过邮箱登录。");
 
       const compressedFiles = await compressImages(sourceFiles);
-      const imageUrls = [];
+      const imagePaths = [];
       const uploadedPaths = [];
       try {
         for (const file of compressedFiles) {
@@ -225,8 +256,7 @@ function createSupabaseStore(config) {
               upsert: false,
             });
           if (uploadError) throw uploadError;
-          const { data } = client.storage.from(bucket).getPublicUrl(uploadedPath);
-          imageUrls.push(data.publicUrl);
+          imagePaths.push(uploadedPath);
           uploadedPaths.push(uploadedPath);
         }
       } catch (error) {
@@ -249,8 +279,8 @@ function createSupabaseStore(config) {
           category,
           title,
           body,
-          image_url: imageUrls[0] || null,
-          image_urls: imageUrls,
+          image_url: imagePaths[0] || null,
+          image_urls: imagePaths,
         })
         .select("*")
         .single();
@@ -262,7 +292,7 @@ function createSupabaseStore(config) {
         throw error;
       }
 
-      return normalizeRemotePost(data);
+      return normalizeRemotePost(await withSignedImages(data));
     },
 
     async getMessages() {
