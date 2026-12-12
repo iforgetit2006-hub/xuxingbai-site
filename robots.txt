@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /studio.html
+Disallow: /reset.html
 
 Sitemap: https://xuxingbai.com.cn/sitemap.xml
