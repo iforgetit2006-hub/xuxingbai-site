@@ -2191,6 +2191,7 @@ body.map-tour-open .ambient-grid {
   opacity: 1;
   pointer-events: auto;
   transform: translateY(0) scale(1);
+  animation: guide-panel-pop 560ms var(--ease-out);
 }
 
 .guide-dialogue {
@@ -2230,6 +2231,7 @@ body.map-tour-open .ambient-grid {
 
 .guide-dialogue__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.45rem;
 }
 
@@ -2247,6 +2249,11 @@ body.map-tour-open .ambient-grid {
   color: var(--accent-ink);
   background: #ffe37a;
   border-color: #f0c644;
+}
+
+.guide-button[aria-pressed="false"] {
+  color: #71869a;
+  background: rgba(255, 255, 255, 0.45);
 }
 
 .guide-avatar {
@@ -2283,7 +2290,12 @@ body.map-tour-open .ambient-grid {
   height: 0.42rem;
   background: #ffb35f;
   border-radius: 50%;
-  box-shadow: 0 0 0 0.3rem rgba(210, 159, 115, 0.1);
+  box-shadow:
+    0 0 0 0.3rem rgba(210, 159, 115, 0.1),
+    -10.5rem 3.8rem 0 -0.12rem #55dfd0,
+    -8.2rem 9.6rem 0 -0.06rem #ffd447,
+    -11.4rem 13rem 0 -0.13rem #b194ff;
+  animation: guide-sparkle 2.2s ease-in-out infinite alternate;
 }
 
 .guide-avatar__image {
@@ -2348,7 +2360,7 @@ body.map-tour-open .ambient-grid {
 }
 
 .guide-avatar.is-gesturing {
-  animation: guide-greet 850ms var(--ease-out);
+  animation: guide-greet 1.15s var(--ease-out);
 }
 
 .story-dialog {
@@ -2608,10 +2620,28 @@ body.map-tour-open .ambient-grid {
     transform: translateY(0) rotate(0);
   }
   35% {
-    transform: translateY(-0.45rem) rotate(-1.2deg);
+    transform: translateY(-0.72rem) rotate(-1.8deg) scale(1.025);
   }
   68% {
-    transform: translateY(-0.15rem) rotate(0.8deg);
+    transform: translateY(-0.2rem) rotate(1.2deg) scale(1.01);
+  }
+}
+
+@keyframes guide-panel-pop {
+  from {
+    opacity: 0;
+    transform: translateY(1.2rem) rotate(1.2deg) scale(0.94);
+  }
+}
+
+@keyframes guide-sparkle {
+  from {
+    opacity: 0.5;
+    transform: translateY(0.25rem) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-0.2rem) scale(1.08);
   }
 }
 

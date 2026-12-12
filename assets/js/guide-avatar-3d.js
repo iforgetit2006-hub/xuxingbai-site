@@ -72,11 +72,12 @@ export async function initGuideAvatar3D(container) {
   let dragging = false;
   let previousX = 0;
   let previousY = 0;
-  let targetRotation = -0.16;
-  let currentRotation = -0.16;
+  let targetRotation = 0;
+  let currentRotation = 0;
   let targetTilt = 0;
   let currentTilt = 0;
   let celebrationUntil = 0;
+  let lastInteraction = 0;
   const clock = new THREE.Clock();
 
   function resize() {
@@ -91,10 +92,12 @@ export async function initGuideAvatar3D(container) {
     frame = window.requestAnimationFrame(render);
     if (!active) return;
     const delta = Math.min(clock.getDelta(), 0.05);
-    if (!dragging) targetRotation += delta * 0.18;
+    const now = performance.now();
+    if (!dragging && now - lastInteraction > 2200) {
+      targetRotation += (0 - targetRotation) * 0.045;
+    }
     currentRotation += (targetRotation - currentRotation) * 0.1;
     currentTilt += (targetTilt - currentTilt) * 0.1;
-    const now = performance.now();
     const celebrating = now < celebrationUntil;
     pivot.rotation.y = currentRotation;
     pivot.rotation.x =
@@ -111,6 +114,7 @@ export async function initGuideAvatar3D(container) {
 
   renderer.domElement.addEventListener("pointerdown", (event) => {
     dragging = true;
+    lastInteraction = performance.now();
     previousX = event.clientX;
     previousY = event.clientY;
     renderer.domElement.setPointerCapture(event.pointerId);
@@ -122,6 +126,7 @@ export async function initGuideAvatar3D(container) {
     previousX = event.clientX;
     previousY = event.clientY;
     targetRotation += deltaX * 0.012;
+    lastInteraction = performance.now();
     targetTilt = THREE.MathUtils.clamp(targetTilt + deltaY * 0.002, -0.12, 0.12);
   });
   renderer.domElement.addEventListener("pointerup", () => {
@@ -142,7 +147,6 @@ export async function initGuideAvatar3D(container) {
   return {
     celebrate() {
       celebrationUntil = performance.now() + 1800;
-      targetRotation += 0.42;
       targetTilt = -0.07;
     },
     setActive(nextActive) {

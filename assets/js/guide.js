@@ -1,9 +1,9 @@
 const defaultConfig = {
   name: "阿衡",
-  greeting: "你好，我是阿衡，你的 3D 生活导游。欢迎来到我的空间。",
+  greeting: "嗨，欢迎来到我的空间！我是阿衡，很高兴见到你。",
   intro: [
-    "你好，我是阿衡，你的 3D 生活导游。欢迎来到我的空间。",
-    "欢迎来到我的空间。这里收藏足球、吉他、阅读，以及书房、琴房、球场和家里的日常。",
+    "嗨，欢迎来到我的空间！我是阿衡，你的 3D 生活导游，很高兴见到你。",
+    "这里可以逛书房、琴房、球场和家里的日常。想去哪里，我带你去！",
   ],
   sections: {},
   tour: [],
@@ -26,6 +26,7 @@ export async function initGuideGuide() {
   const launcher = document.querySelector("[data-guide-launcher]");
   const collapse = document.querySelector("[data-guide-collapse]");
   const tourButton = document.querySelector("[data-guide-tour]");
+  const voiceButton = document.querySelector("[data-guide-voice]");
   const message = document.querySelector("[data-guide-message]");
   const avatar = document.querySelector("[data-guide-avatar]");
   const avatarImage = avatar?.querySelector(".guide-avatar__image");
@@ -51,10 +52,69 @@ export async function initGuideGuide() {
   let avatar3dController = null;
   let introPlayed = false;
   const introTimers = [];
+  const speech = "speechSynthesis" in window ? window.speechSynthesis : null;
+  let voices = speech?.getVoices?.() || [];
+  let voiceEnabled = true;
+  try {
+    voiceEnabled = window.localStorage.getItem("guide-voice-enabled") !== "off";
+  } catch {
+    voiceEnabled = true;
+  }
+
+  function updateVoiceButton() {
+    if (!voiceButton) return;
+    voiceButton.textContent = voiceEnabled ? "声音：开" : "声音：关";
+    voiceButton.setAttribute("aria-pressed", String(voiceEnabled));
+  }
+
+  function neutralChineseVoice() {
+    return (
+      voices.find((voice) => /zh[-_]CN/i.test(voice.lang) && /xiaoxiao|yunxi|ting|huihui|yaoyao|natural/i.test(voice.name)) ||
+      voices.find((voice) => /zh[-_]CN/i.test(voice.lang)) ||
+      voices.find((voice) => /^zh/i.test(voice.lang)) ||
+      null
+    );
+  }
+
+  function speakMessage(text) {
+    if (!speech || !voiceEnabled || !isOpen || !text) return;
+    speech.cancel();
+    const utterance = new SpeechSynthesisUtterance(
+      String(text).replace(/\s+/g, " ").trim(),
+    );
+    const voice = neutralChineseVoice();
+    if (voice) utterance.voice = voice;
+    utterance.lang = voice?.lang || "zh-CN";
+    utterance.rate = 0.98;
+    utterance.pitch = 1.02;
+    utterance.volume = 0.88;
+    speech.speak(utterance);
+  }
+
+  if (speech) {
+    speech.addEventListener?.("voiceschanged", () => {
+      voices = speech.getVoices();
+    });
+  }
+  if (voiceButton) {
+    if (!speech) voiceButton.hidden = true;
+    voiceButton.addEventListener("click", () => {
+      voiceEnabled = !voiceEnabled;
+      try {
+        window.localStorage.setItem("guide-voice-enabled", voiceEnabled ? "on" : "off");
+      } catch {
+        // Ignore unavailable browser storage.
+      }
+      updateVoiceButton();
+      if (!voiceEnabled) speech?.cancel();
+      else speakMessage(message.textContent);
+    });
+  }
+  updateVoiceButton();
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-23")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-24")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
@@ -76,7 +136,11 @@ export async function initGuideGuide() {
     launcher.setAttribute("aria-expanded", "true");
     ensureAvatar3d().then((controller) => controller?.setActive(true));
     gesture();
+    const repeatedOpen = introPlayed;
     playIntro();
+    if (repeatedOpen) {
+      setMessage("嗨，又见面啦！今天想先逛球场、书房还是琴房？");
+    }
   };
 
   const closeGuide = () => {
@@ -84,6 +148,7 @@ export async function initGuideGuide() {
     root.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
     avatar3dController?.setActive(false);
+    speech?.cancel();
   };
 
   const setMessage = (text) => {
@@ -92,6 +157,7 @@ export async function initGuideGuide() {
       () => {
         message.textContent = text;
         message.style.opacity = "1";
+        speakMessage(text);
       },
       window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 120,
     );
@@ -110,7 +176,7 @@ export async function initGuideGuide() {
         setMessage(text);
         gesture();
         avatar3dController?.celebrate();
-      }, index * (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 2400));
+      }, index * (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1200 : 3600));
       introTimers.push(timer);
     });
   }
@@ -212,6 +278,7 @@ export async function initGuideGuide() {
       sectionObserver.disconnect();
       avatar3dController?.dispose();
       introTimers.forEach((timer) => window.clearTimeout(timer));
+      speech?.cancel();
       window.cancelAnimationFrame(pointerFrame);
     },
     { once: true },
