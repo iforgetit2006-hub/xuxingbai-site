@@ -1,4 +1,4 @@
-const CACHE_VERSION = "in-motion-app-v2026-12-12-20";
+const CACHE_VERSION = "in-motion-app-v2026-12-12-21";
 const SHARE_CACHE = "in-motion-share-v1";
 
 const APP_SHELL = [
@@ -12,6 +12,7 @@ const APP_SHELL = [
   "./assets/js/main.js",
   "./assets/js/guide.js",
   "./assets/js/store.js",
+  "./assets/js/guide-avatar-3d.js",
   "./assets/js/media-utils.js",
   "./assets/js/publish.js",
   "./assets/js/three-scene.js",
@@ -20,8 +21,11 @@ const APP_SHELL = [
   "./assets/images/icon-192.png",
   "./assets/images/icon-512.png",
   "./media/guide/anime-guide.svg",
+  "./media/guide/cartoon-guide.webp",
   "./vendor/three.module.min.js",
   "./vendor/supabase.js",
+  "./vendor/GLTFLoader.js",
+  "./vendor/utils/BufferGeometryUtils.js",
   "./content/site.json",
   "./content/guide.json",
   "./content/life.json",

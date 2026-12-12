@@ -1,0 +1,144 @@
+import * as THREE from "../../vendor/three.module.min.js";
+import { GLTFLoader } from "../../vendor/GLTFLoader.js";
+
+export async function initGuideAvatar3D(container) {
+  if (!container) throw new Error("缺少导游 3D 容器");
+
+  const renderer = new THREE.WebGLRenderer({
+    alpha: true,
+    antialias: true,
+    powerPreference: "low-power",
+  });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
+  container.append(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 20);
+  camera.position.set(0, 1.0, 3.65);
+  camera.lookAt(0, 0.82, 0);
+
+  scene.add(new THREE.HemisphereLight(0xfff8e8, 0x4a6d78, 2.35));
+  const key = new THREE.DirectionalLight(0xffffff, 3.0);
+  key.position.set(-2.5, 4, 4);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0x78dcff, 2.2);
+  rim.position.set(2.5, 2.5, -3);
+  scene.add(rim);
+
+  const loader = new GLTFLoader();
+  const gltf = await loader.loadAsync("./media/avatar/personal-cartoon.glb");
+  const model = gltf.scene;
+  const bounds = new THREE.Box3().setFromObject(model);
+  const size = bounds.getSize(new THREE.Vector3());
+  const scale = 1.58 / Math.max(0.001, size.y);
+  model.scale.setScalar(scale);
+  model.updateMatrixWorld(true);
+  const scaledBounds = new THREE.Box3().setFromObject(model);
+  model.position.y -= scaledBounds.min.y;
+  model.traverse((object) => {
+    if (!object.isMesh) return;
+    if (object.material?.map) {
+      object.material.map.colorSpace = THREE.SRGBColorSpace;
+      object.material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    }
+    if (object.material) {
+      object.material.needsUpdate = true;
+    }
+  });
+
+  const pivot = new THREE.Group();
+  pivot.rotation.y = -0.16;
+  pivot.add(model);
+  scene.add(pivot);
+
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42, 28),
+    new THREE.MeshBasicMaterial({
+      color: 0x23404b,
+      transparent: true,
+      opacity: 0.13,
+      depthWrite: false,
+    }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.y = 0.01;
+  scene.add(shadow);
+
+  let active = true;
+  let frame = 0;
+  let dragging = false;
+  let previousX = 0;
+  let previousY = 0;
+  let targetRotation = -0.16;
+  let currentRotation = -0.16;
+  let targetTilt = 0;
+  let currentTilt = 0;
+  const clock = new THREE.Clock();
+
+  function resize() {
+    const width = Math.max(1, container.clientWidth);
+    const height = Math.max(1, container.clientHeight);
+    renderer.setSize(width, height, false);
+    camera.aspect = width / height;
+    camera.updateProjectionMatrix();
+  }
+
+  function render() {
+    frame = window.requestAnimationFrame(render);
+    if (!active) return;
+    const delta = Math.min(clock.getDelta(), 0.05);
+    if (!dragging) targetRotation += delta * 0.18;
+    currentRotation += (targetRotation - currentRotation) * 0.1;
+    currentTilt += (targetTilt - currentTilt) * 0.1;
+    pivot.rotation.y = currentRotation;
+    pivot.rotation.x = currentTilt;
+    pivot.position.y = Math.sin(clock.elapsedTime * 1.2) * 0.012;
+    renderer.render(scene, camera);
+  }
+
+  renderer.domElement.addEventListener("pointerdown", (event) => {
+    dragging = true;
+    previousX = event.clientX;
+    previousY = event.clientY;
+    renderer.domElement.setPointerCapture(event.pointerId);
+  });
+  renderer.domElement.addEventListener("pointermove", (event) => {
+    if (!dragging) return;
+    const deltaX = event.clientX - previousX;
+    const deltaY = event.clientY - previousY;
+    previousX = event.clientX;
+    previousY = event.clientY;
+    targetRotation += deltaX * 0.012;
+    targetTilt = THREE.MathUtils.clamp(targetTilt + deltaY * 0.002, -0.12, 0.12);
+  });
+  renderer.domElement.addEventListener("pointerup", () => {
+    dragging = false;
+  });
+  renderer.domElement.addEventListener("pointercancel", () => {
+    dragging = false;
+  });
+  renderer.domElement.addEventListener("pointerleave", () => {
+    dragging = false;
+  });
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(container);
+  resize();
+  render();
+
+  return {
+    setActive(nextActive) {
+      active = nextActive;
+      if (nextActive) clock.getDelta();
+    },
+    dispose() {
+      active = false;
+      window.cancelAnimationFrame(frame);
+      resizeObserver.disconnect();
+      renderer.dispose();
+    },
+  };
+}

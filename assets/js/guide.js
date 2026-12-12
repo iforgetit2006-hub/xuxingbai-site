@@ -25,6 +25,7 @@ export async function initGuideGuide() {
   const message = document.querySelector("[data-guide-message]");
   const avatar = document.querySelector("[data-guide-avatar]");
   const avatarImage = avatar?.querySelector(".guide-avatar__image");
+  const avatar3dHost = avatar?.querySelector("[data-guide-avatar-3d]");
   if (!root || !panel || !launcher || !tourButton || !message || !avatar) return;
 
   const config = await loadGuideConfig();
@@ -36,11 +37,30 @@ export async function initGuideGuide() {
   let touring = false;
   let currentSection = "top";
   let pointerFrame = 0;
+  let avatar3dPromise = null;
+  let avatar3dController = null;
+
+  function ensureAvatar3d() {
+    if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-19")
+      .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
+      .then((controller) => {
+        avatar3dController = controller;
+        avatar.classList.add("is-3d");
+        return controller;
+      })
+      .catch((error) => {
+        console.warn("导游 3D 模型加载失败，继续显示静态头像。", error);
+        return null;
+      });
+    return avatar3dPromise;
+  }
 
   const openGuide = () => {
     isOpen = true;
     root.classList.add("is-open");
     launcher.setAttribute("aria-expanded", "true");
+    ensureAvatar3d().then((controller) => controller?.setActive(true));
     gesture();
   };
 
@@ -48,6 +68,7 @@ export async function initGuideGuide() {
     isOpen = false;
     root.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
+    avatar3dController?.setActive(false);
   };
 
   const setMessage = (text) => {
@@ -120,7 +141,11 @@ export async function initGuideGuide() {
   avatar.addEventListener(
     "pointermove",
     (event) => {
-      if (!avatarImage || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (
+        !avatarImage ||
+        avatar.classList.contains("is-3d") ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         return;
       }
       window.cancelAnimationFrame(pointerFrame);
@@ -152,6 +177,7 @@ export async function initGuideGuide() {
     "pagehide",
     () => {
       sectionObserver.disconnect();
+      avatar3dController?.dispose();
       window.cancelAnimationFrame(pointerFrame);
     },
     { once: true },

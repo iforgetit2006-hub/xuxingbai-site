@@ -2280,6 +2280,47 @@ body.map-tour-open .ambient-grid {
   transition: transform 180ms ease-out;
 }
 
+.guide-avatar__3d {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+}
+
+.guide-avatar__3d canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  cursor: grab;
+  touch-action: none;
+}
+
+.guide-avatar__3d canvas:active {
+  cursor: grabbing;
+}
+
+.guide-avatar__badge {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.42rem;
+  color: #ffffff;
+  background: #1b9eaa;
+  border: 1px solid rgba(255, 255, 255, 0.34);
+  border-radius: 999px;
+  font-size: 0.5rem;
+  font-weight: 850;
+  letter-spacing: 0.08em;
+  box-shadow: 0 0.35rem 0.9rem rgba(18, 82, 91, 0.2);
+}
+
+.guide-avatar.is-3d .guide-avatar__image {
+  opacity: 0;
+}
+
 .guide-avatar.is-gesturing {
   animation: guide-greet 850ms var(--ease-out);
 }
