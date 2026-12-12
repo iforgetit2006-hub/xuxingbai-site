@@ -1794,10 +1794,17 @@ export async function initLifeMap(container, options = {}) {
   let talkingUntil = 0;
   let pointingUntil = 0;
   let greetingIndex = 0;
+  const avatarLoader = new GLTFLoader();
+  const avatarModels = new Map();
+  const avatarPaths = {
+    cartoon: "./media/avatar/personal-cartoon.glb",
+    football: "./media/avatar/personal-football.glb",
+  };
+  let currentAvatarVariant = null;
 
-  async function loadPersonalAvatar() {
-    const loader = new GLTFLoader();
-    const gltf = await loader.loadAsync("./media/avatar/personal-football.glb");
+  async function loadAvatarVariant(variant) {
+    if (avatarModels.has(variant)) return avatarModels.get(variant);
+    const gltf = await avatarLoader.loadAsync(avatarPaths[variant]);
     const model = gltf.scene;
     const bounds = new THREE.Box3().setFromObject(model);
     const size = bounds.getSize(new THREE.Vector3());
@@ -1821,15 +1828,29 @@ export async function initLifeMap(container, options = {}) {
       }
     });
     model.userData.baseY = model.position.y;
+    model.userData.avatarVariant = variant;
+    model.visible = false;
     walker.group.children.forEach((child, index) => {
       child.visible = index === 0;
     });
     walker.group.add(model);
-    walker.loadedAvatar = model;
+    avatarModels.set(variant, model);
+    return model;
   }
-  loadPersonalAvatar().catch((error) => {
-    console.warn("个人 GLB 模型加载失败，继续使用基础人物。", error);
-  });
+
+  async function switchAvatarVariant(variant) {
+    if (!avatarPaths[variant] || currentAvatarVariant === variant) return;
+    try {
+      const model = await loadAvatarVariant(variant);
+      for (const candidate of avatarModels.values()) candidate.visible = false;
+      model.visible = true;
+      currentAvatarVariant = variant;
+      walker.loadedAvatar = model;
+    } catch (error) {
+      console.warn(`个人 GLB ${variant} 加载失败，继续使用当前模型。`, error);
+    }
+  }
+  switchAvatarVariant("cartoon");
 
   const selectionRing = mesh(
     new THREE.RingGeometry(0.66, 0.86, 40),
@@ -1931,6 +1952,10 @@ export async function initLifeMap(container, options = {}) {
     if (avatarSpeech && avatarSpeechText) {
       avatarSpeechText.textContent = message;
       avatarSpeech.hidden = false;
+      avatarSpeech.style.animation = "none";
+      avatarSpeech.style.opacity = "1";
+      if (!avatarSpeech.style.left) avatarSpeech.style.left = "50%";
+      if (!avatarSpeech.style.top) avatarSpeech.style.top = "40%";
     }
     walkPath.length = 0;
     walker.group.rotation.y = azimuth;
@@ -2344,6 +2369,7 @@ export async function initLifeMap(container, options = {}) {
   }
 
   function setWalkerDestination(place) {
+    switchAvatarVariant(place.id === "football" ? "football" : "cartoon");
     const destination = place.walkPosition || place.position;
     const route = planWalkPath(
       { x: walker.group.position.x, z: walker.group.position.z },
@@ -2677,13 +2703,14 @@ export async function initLifeMap(container, options = {}) {
       entry.button.style.top = `${y}px`;
     });
     if (avatarSpeech && !avatarSpeech.hidden && viewMode === "local") {
-      walker.headGroup.getWorldPosition(avatarSpeechAnchor);
-      avatarSpeechAnchor.y += 0.42;
+      walker.group.getWorldPosition(avatarSpeechAnchor);
+      avatarSpeechAnchor.y += 1.58;
       projected.copy(avatarSpeechAnchor).project(camera);
       const speechVisible = projected.z < 1;
-      avatarSpeech.style.opacity = speechVisible ? "1" : "0";
-      avatarSpeech.style.left = `${(projected.x * 0.5 + 0.5) * width}px`;
-      avatarSpeech.style.top = `${(-projected.y * 0.5 + 0.5) * height}px`;
+      if (speechVisible && Number.isFinite(projected.x) && Number.isFinite(projected.y)) {
+        avatarSpeech.style.left = `${(projected.x * 0.5 + 0.5) * width}px`;
+        avatarSpeech.style.top = `${(-projected.y * 0.5 + 0.5) * height}px`;
+      }
     }
   }
 
