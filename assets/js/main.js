@@ -1,6 +1,6 @@
-import { initLifeMap } from "./three-scene.js?v=20261212-26";
-import { createStore } from "./store.js?v=20261212-26";
-import { initGuideGuide } from "./guide.js?v=20261212-26";
+import { initLifeMap } from "./three-scene.js?v=20261212-27";
+import { createStore } from "./store.js?v=20261212-27";
+import { initGuideGuide } from "./guide.js?v=20261212-27";
 
 const state = {
   site: null,
@@ -494,6 +494,25 @@ function setupNavigation() {
   window.addEventListener("scroll", updateHeader, { passive: true });
 }
 
+function setupPrimaryMapEntry() {
+  const button = document.querySelector("[data-enter-map]");
+  const map = document.querySelector("[data-life-map]");
+  const tourButton = document.querySelector("[data-map-tour]");
+  if (!button || !map || !tourButton) return;
+  button.addEventListener("click", () => {
+    map.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "center",
+    });
+    window.setTimeout(
+      () => tourButton.click(),
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420,
+    );
+  });
+}
+
 function setupDialogs() {
   const publishOpen = document.querySelector("[data-open-publish]");
   const authOpen = document.querySelector("[data-open-auth]");
@@ -672,6 +691,7 @@ function setupReveals() {
 async function init() {
   registerServiceWorker();
   setupNavigation();
+  setupPrimaryMapEntry();
   setupDialogs();
   setupForms();
   setupReveals();

@@ -20,13 +20,13 @@
     <link rel="canonical" href="https://xuxingbai.com.cn/">
     <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="./site.webmanifest">
-    <link rel="stylesheet" href="./assets/css/styles.css?v=20261212-26">
+    <link rel="stylesheet" href="./assets/css/styles.css?v=20261212-27">
     <title>Xuxingbai · 生活现场</title>
     <script>
       document.documentElement.classList.replace("no-js", "js");
     </script>
     <script src="./vendor/supabase.js"></script>
-    <script type="module" src="./assets/js/main.js?v=20261212-26"></script>
+    <script type="module" src="./assets/js/main.js?v=20261212-27"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -36,7 +36,7 @@
     <header class="site-header" data-header>
       <a class="brand" href="#top" aria-label="返回首页">
         <span class="brand__mark" aria-hidden="true"></span>
-        <span class="brand__text">IN&nbsp;MOTION</span>
+        <span class="brand__text">XUXINGBAI · IN&nbsp;MOTION</span>
       </a>
 
       <button
@@ -80,10 +80,10 @@
           </p>
 
           <div class="hero__actions" data-reveal>
-            <a class="button button--primary" href="#life">
-              <span>进入我的生活</span>
+            <button class="button button--primary" type="button" data-enter-map>
+              <span>进入生活地图</span>
               <span class="button__arrow" aria-hidden="true">↘</span>
-            </a>
+            </button>
             <a class="text-link" href="#works">
               浏览作品
               <span aria-hidden="true">→</span>
@@ -103,17 +103,14 @@
               <dt>STATUS</dt>
               <dd><span class="status-dot" aria-hidden="true"></span>持续更新中</dd>
             </div>
-            <div>
-              <dt>TYPE</dt>
-              <dd data-site="personality">Curiosity · Rhythm</dd>
-            </div>
           </dl>
         </div>
 
         <div class="life-map" data-life-map aria-label="可交互的个人生活 3D 地图">
           <div class="life-map__canvas" data-map-canvas>
             <div class="life-map__fallback" aria-hidden="true">
-              <span>个人生活地图</span>
+              <strong>3D 生活地图</strong>
+              <span>当前设备无法加载 3D，你仍可以继续浏览生活记录。</span>
             </div>
           </div>
           <div class="life-map__labels" data-map-labels></div>
@@ -139,7 +136,7 @@
           </div>
 
           <button class="life-map__enter-tour" type="button" data-map-tour>
-            进入街区游览
+            街区漫游
             <span aria-hidden="true">↗</span>
           </button>
           <button class="life-map__exit-tour" type="button" data-map-exit hidden>
@@ -151,7 +148,6 @@
             <button type="button" data-map-zoom-out aria-label="缩小地图">−</button>
             <button type="button" data-map-reset aria-label="返回私人小星球">星球总览</button>
             <button type="button" data-map-zoom-in aria-label="放大地图">＋</button>
-            <button class="life-map__avatar-action" type="button" data-avatar-action hidden>打招呼</button>
           </div>
 
           <aside class="life-map__card" data-map-card aria-live="polite">

@@ -51,6 +51,7 @@ export async function initGuideGuide() {
   let avatar3dPromise = null;
   let avatar3dController = null;
   let introPlayed = false;
+  let autoCollapseTimer = 0;
   const introTimers = [];
   const speech = "speechSynthesis" in window ? window.speechSynthesis : null;
   const guideAudio = new Audio();
@@ -167,7 +168,7 @@ export async function initGuideGuide() {
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-26")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-27")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
@@ -243,7 +244,10 @@ export async function initGuideGuide() {
     window.setTimeout(() => avatar.classList.remove("is-gesturing"), 900);
   }
 
-  launcher.addEventListener("click", openGuide);
+  launcher.addEventListener("click", () => {
+    window.clearTimeout(autoCollapseTimer);
+    openGuide();
+  });
   collapse.addEventListener("click", closeGuide);
   window.addEventListener("life-map:select", () => {
     closeGuide();
@@ -323,7 +327,14 @@ export async function initGuideGuide() {
   });
 
   window.setTimeout(() => {
-    if (!isOpen) openGuide();
+    if (!isOpen) {
+      openGuide();
+      if (window.innerWidth <= 960) {
+        autoCollapseTimer = window.setTimeout(() => {
+          if (isOpen) closeGuide();
+        }, 8500);
+      }
+    }
   }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1100);
 
   window.addEventListener(
@@ -332,6 +343,7 @@ export async function initGuideGuide() {
       sectionObserver.disconnect();
       avatar3dController?.dispose();
       introTimers.forEach((timer) => window.clearTimeout(timer));
+      window.clearTimeout(autoCollapseTimer);
       speech?.cancel();
       guideAudio.pause();
       window.cancelAnimationFrame(pointerFrame);
