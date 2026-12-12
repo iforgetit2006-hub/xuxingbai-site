@@ -62,7 +62,7 @@
   {
     "id": "study",
     "name": "读书房",
-    "subtitle": "与苏轼隔空交谈",
+    "subtitle": "留给自己的一张书桌",
     "description": "读诗、做笔记，也整理那些暂时没有答案的问题。",
     "target": "#about",
     "position": { "x": -1.55, "z": -1.25 },

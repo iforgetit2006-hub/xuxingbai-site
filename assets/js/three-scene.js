@@ -1,24 +1,24 @@
 import * as THREE from "../../vendor/three.module.min.js";
 
 const COLORS = {
-  ground: 0x8f9e7e,
-  groundEdge: 0x66725c,
-  mint: 0xa9c9bc,
-  green: 0x4d7055,
-  field: 0x36774b,
-  blue: 0x315f78,
-  navy: 0x1a2d3b,
-  coral: 0xa65e4f,
-  cream: 0xd8ccb6,
-  water: 0x4f8390,
-  mountain: 0x4f6257,
-  mountainFar: 0x7c877e,
-  path: 0xb9ad94,
-  pathEdge: 0x827766,
-  asphalt: 0x555b58,
-  wood: 0x795a43,
-  window: 0x8eb1b6,
-  glow: 0xe3bd78,
+  ground: 0x8fdf77,
+  groundEdge: 0x55ad63,
+  mint: 0xa8f4d2,
+  green: 0x3c9e65,
+  field: 0x47b85f,
+  blue: 0x347fa6,
+  navy: 0x173f5c,
+  coral: 0xff765f,
+  cream: 0xffe4ac,
+  water: 0x43cfeb,
+  mountain: 0x63b9a1,
+  mountainFar: 0x9bd9e7,
+  path: 0xffda8d,
+  pathEdge: 0xe0a958,
+  asphalt: 0x536e8b,
+  wood: 0xa76543,
+  window: 0x83e9ff,
+  glow: 0xffdd63,
 };
 
 let surfaceTexture;
@@ -781,6 +781,171 @@ function createWalker() {
   return { group, headGroup, leftArm, rightArm, leftLeg, rightLeg };
 }
 
+const PLANET_POINTS = {
+  home: [-0.5, 0.16, 0.78],
+  study: [-0.63, 0.42, 0.58],
+  solitude: [-0.72, 0.03, 0.43],
+  company: [0.55, 0.2, 0.66],
+  mall: [0.73, 0.02, 0.5],
+  cinema: [0.46, 0.42, 0.58],
+  football: [0.02, 0.52, 0.74],
+  music: [-0.24, 0.62, 0.62],
+  river: [0.16, -0.36, 0.82],
+  mountains: [-0.3, -0.16, 0.68],
+};
+
+const PLANET_ZONE_COLORS = {
+  life: 0x76e2b1,
+  city: 0xffd45c,
+  sport: 0xff8974,
+  nature: 0x72d9e8,
+};
+
+function planetVector(values, radius) {
+  return new THREE.Vector3(...values).normalize().multiplyScalar(radius);
+}
+
+function createMiniLandmark(place) {
+  const group = new THREE.Group();
+  const zone = PLACE_ZONES[place.id] || "life";
+  const color = PLANET_ZONE_COLORS[zone];
+  const base = mesh(new THREE.CylinderGeometry(0.2, 0.22, 0.055, 16), 0xffffff, {
+    roughness: 0.72,
+  });
+  base.position.y = 0.08;
+  group.add(base);
+
+  if (place.id === "company") {
+    box(group, [0.17, 0.46, 0.17], [0, 0.31, 0], 0x3b8bc8);
+    box(group, [0.09, 0.33, 0.025], [0, 0.33, 0.095], COLORS.window);
+  } else if (place.id === "football") {
+    box(group, [0.48, 0.035, 0.3], [0, 0.12, 0], COLORS.field);
+    box(group, [0.025, 0.025, 0.25], [0, 0.145, 0], 0xffffff);
+  } else if (place.id === "mall") {
+    box(group, [0.38, 0.24, 0.28], [0, 0.22, 0], color);
+    box(group, [0.16, 0.15, 0.03], [0, 0.18, 0.155], COLORS.window);
+  } else if (place.id === "cinema") {
+    box(group, [0.38, 0.25, 0.26], [0, 0.22, 0], 0x3d5b83);
+    box(group, [0.28, 0.08, 0.035], [0, 0.23, 0.148], COLORS.glow);
+  } else if (place.id === "music") {
+    box(group, [0.28, 0.22, 0.22], [0, 0.2, 0], 0x6fd7b8);
+    const guitar = mesh(new THREE.SphereGeometry(0.075, 10, 8), COLORS.coral);
+    guitar.scale.set(0.8, 1.15, 0.55);
+    guitar.position.set(0, 0.27, 0.13);
+    group.add(guitar);
+  } else if (place.id === "mountains") {
+    const mountain = mesh(new THREE.ConeGeometry(0.22, 0.45, 7), 0x6ec4ad);
+    mountain.position.y = 0.32;
+    group.add(mountain);
+  } else if (place.id === "river") {
+    const river = mesh(new THREE.TorusGeometry(0.17, 0.035, 6, 18, Math.PI * 1.5), COLORS.water);
+    river.rotation.x = Math.PI / 2;
+    river.position.y = 0.13;
+    group.add(river);
+  } else {
+    box(group, [0.26, 0.2, 0.22], [0, 0.2, 0], COLORS.cream);
+    const roof = mesh(new THREE.ConeGeometry(0.2, 0.15, 4), COLORS.coral);
+    roof.position.y = 0.37;
+    roof.rotation.y = Math.PI / 4;
+    group.add(roof);
+  }
+  return group;
+}
+
+function createPlanet(places) {
+  const group = new THREE.Group();
+  group.position.set(0, 3.25, 0);
+  const radius = 4.65;
+  const ocean = mesh(new THREE.SphereGeometry(radius, 56, 36), 0x45c7ee, {
+    roughness: 0.5,
+    metalness: 0.04,
+  });
+  group.add(ocean);
+
+  const atmosphere = new THREE.Mesh(
+    new THREE.SphereGeometry(radius * 1.035, 40, 24),
+    new THREE.MeshBasicMaterial({
+      color: 0x9fefff,
+      transparent: true,
+      opacity: 0.16,
+      side: THREE.BackSide,
+      depthWrite: false,
+    }),
+  );
+  group.add(atmosphere);
+
+  const up = new THREE.Vector3(0, 1, 0);
+  const zones = [
+    { values: [-0.55, 0.16, 0.7], color: PLANET_ZONE_COLORS.life, scale: [1.45, 1.15] },
+    { values: [0.55, 0.18, 0.58], color: PLANET_ZONE_COLORS.city, scale: [1.3, 1.02] },
+    { values: [-0.05, 0.5, 0.7], color: PLANET_ZONE_COLORS.sport, scale: [1.18, 0.82] },
+    { values: [-0.07, -0.22, 0.86], color: PLANET_ZONE_COLORS.nature, scale: [1.42, 0.92] },
+  ];
+  for (const zone of zones) {
+    const normal = new THREE.Vector3(...zone.values).normalize();
+    const patch = mesh(new THREE.SphereGeometry(1, 24, 14), zone.color, {
+      roughness: 0.82,
+    });
+    patch.scale.set(zone.scale[0], 0.08, zone.scale[1]);
+    patch.position.copy(normal).multiplyScalar(radius + 0.015);
+    patch.quaternion.setFromUnitVectors(up, normal);
+    group.add(patch);
+  }
+
+  const ringMaterial = new THREE.MeshBasicMaterial({
+    color: 0xffe384,
+    transparent: true,
+    opacity: 0.6,
+  });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.15, 0.035, 6, 100), ringMaterial);
+  ring.rotation.x = 1.22;
+  ring.rotation.z = -0.16;
+  group.add(ring);
+  const secondRing = new THREE.Mesh(
+    new THREE.TorusGeometry(6.42, 0.022, 6, 100),
+    new THREE.MeshBasicMaterial({
+      color: 0xb7a7ff,
+      transparent: true,
+      opacity: 0.52,
+    }),
+  );
+  secondRing.rotation.x = 1.38;
+  secondRing.rotation.z = 0.2;
+  group.add(secondRing);
+
+  const anchors = new Map();
+  for (const place of places) {
+    const normal = new THREE.Vector3(
+      ...(PLANET_POINTS[place.id] || [0, 0.2, 0.9]),
+    ).normalize();
+    const marker = new THREE.Group();
+    marker.position.copy(normal).multiplyScalar(radius + 0.045);
+    marker.quaternion.setFromUnitVectors(up, normal);
+
+    const landmark = createMiniLandmark(place);
+    marker.add(landmark);
+    const pin = mesh(
+      new THREE.SphereGeometry(0.09, 12, 8),
+      PLANET_ZONE_COLORS[PLACE_ZONES[place.id] || "life"],
+      { emissive: PLANET_ZONE_COLORS[PLACE_ZONES[place.id] || "life"], emissiveIntensity: 0.18 },
+    );
+    pin.position.y = 0.47;
+    marker.add(pin);
+
+    const anchor = new THREE.Object3D();
+    anchor.position.y = 0.64;
+    marker.add(anchor);
+    anchors.set(place.id, anchor);
+    markPlace(marker, place.id);
+    group.add(marker);
+  }
+
+  const moon = mesh(new THREE.SphereGeometry(0.22, 18, 12), 0xffe69b);
+  moon.position.set(4.8, 1.0, 2.7);
+  group.add(moon);
+  return { group, anchors, baseY: group.position.y };
+}
+
 const PLACE_ZONES = {
   home: "life",
   study: "life",
@@ -823,12 +988,12 @@ export async function initLifeMap(container) {
   );
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.98;
+  renderer.toneMappingExposure = 1.04;
   container.prepend(renderer.domElement);
   root.classList.add("is-3d");
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xcfdbd1, 16, 42);
+  scene.fog = new THREE.Fog(0xcdeff8, 17, 43);
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
   const target = new THREE.Vector3(0, 0.38, 0);
   let azimuth = 0.68;
@@ -837,21 +1002,25 @@ export async function initLifeMap(container) {
   let userAdjustedView = false;
   let tourManualUntil = 0;
 
-  scene.add(new THREE.HemisphereLight(0xf3f4e8, 0x4d6255, 2.05));
-  const key = new THREE.DirectionalLight(0xfff2d8, 2.75);
+  scene.add(new THREE.HemisphereLight(0xfff7d8, 0x6aa98f, 2.25));
+  const key = new THREE.DirectionalLight(0xfff6df, 2.8);
   key.position.set(-5, 10, 7);
   scene.add(key);
-  const fill = new THREE.PointLight(0xb7d4cf, 8.5, 24);
+  const fill = new THREE.PointLight(0x8feaff, 9.5, 26);
   fill.position.set(7, 6, 6);
   scene.add(fill);
-  const warm = new THREE.PointLight(0xd49a68, 7, 18);
+  const warm = new THREE.PointLight(0xffa17a, 6.8, 19);
   warm.position.set(-7, 3, -2);
   scene.add(warm);
 
-  addWorld(scene, places);
+  const worldRoot = new THREE.Group();
+  scene.add(worldRoot);
+  addWorld(worldRoot, places);
+  const planet = createPlanet(places);
+  scene.add(planet.group);
 
   const walker = createWalker();
-  scene.add(walker.group);
+  worldRoot.add(walker.group);
   const walkPath = [];
   let walkPhase = 0;
   let tourMode = false;
@@ -864,7 +1033,8 @@ export async function initLifeMap(container) {
   selectionRing.rotation.x = -Math.PI / 2;
   selectionRing.position.y = 0.15;
   selectionRing.visible = false;
-  scene.add(selectionRing);
+  worldRoot.add(selectionRing);
+  let viewMode = "planet";
 
   const labelsRoot = root.querySelector("[data-map-labels]");
   const card = root.querySelector("[data-map-card]");
@@ -892,16 +1062,20 @@ export async function initLifeMap(container) {
     return {
       place,
       button,
-      world: new THREE.Vector3(
+      localWorld: new THREE.Vector3(
         place.position.x,
         place.labelHeight,
         place.position.z,
       ),
+      planetAnchor: planet.anchors.get(place.id),
     };
   });
 
   let selectedId = null;
   function selectPlace(place, index) {
+    if (viewMode === "planet") {
+      setViewMode("local", place);
+    }
     selectedId = place.id;
     tourManualUntil = 0;
     cardIndex.textContent = `PLACE / ${String(index + 1).padStart(2, "0")}`;
@@ -936,6 +1110,37 @@ export async function initLifeMap(container) {
       target.z + radius * sinPolar * Math.cos(azimuth),
     );
     camera.lookAt(target);
+  }
+
+  function setViewMode(mode, focusPlace = null) {
+    viewMode = mode;
+    const isPlanet = mode === "planet";
+    planet.group.visible = isPlanet;
+    worldRoot.visible = !isPlanet;
+    selectionRing.visible = !isPlanet && Boolean(selectedId);
+    root.classList.toggle("is-planet-view", isPlanet);
+    root.classList.toggle("is-local-view", !isPlanet);
+    tourManualUntil = 0;
+    if (isPlanet) {
+      target.set(0, planet.baseY, 0);
+      azimuth = 0.68;
+      polar = 0.96;
+      radius = container.clientWidth < 520 ? 17.6 : 15.9;
+      userAdjustedView = false;
+    } else {
+      target.set(
+        focusPlace?.position.x || 0,
+        focusPlace ? 0.55 : 0.38,
+        focusPlace?.position.z || 0,
+      );
+      azimuth = 0.68;
+      polar = focusPlace ? 0.9 : 0.8;
+      radius = focusPlace
+        ? (container.clientWidth < 520 ? 13.2 : 12.2)
+        : (container.clientWidth < 520 ? 20.4 : 19.2);
+      userAdjustedView = Boolean(focusPlace);
+    }
+    updateCamera();
   }
 
   function lerpAngle(current, destination, amount) {
@@ -993,7 +1198,10 @@ export async function initLifeMap(container) {
     camera.aspect = safeWidth / safeHeight;
     camera.updateProjectionMatrix();
     if (!userAdjustedView) {
-      radius = safeWidth < 520 ? 20.4 : 19.2;
+      radius =
+        viewMode === "planet"
+          ? (safeWidth < 520 ? 17.6 : 15.9)
+          : (safeWidth < 520 ? 20.4 : 19.2);
     }
     updateCamera();
   }
@@ -1034,7 +1242,8 @@ export async function initLifeMap(container) {
     pointer.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
     pointer.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObjects(scene.children, true);
+    const hitRoots = viewMode === "planet" ? [planet.group] : [worldRoot];
+    const hits = raycaster.intersectObjects(hitRoots, true);
     for (const hit of hits) {
       const placeId = findPlaceId(hit.object);
       if (!placeId) continue;
@@ -1056,8 +1265,8 @@ export async function initLifeMap(container) {
       if (tourMode) tourManualUntil = performance.now() + 3200;
       radius = THREE.MathUtils.clamp(
         radius + event.deltaY * 0.012,
-        tourMode ? 5.4 : 11.5,
-        tourMode ? 12 : 25,
+        tourMode ? 5.4 : viewMode === "planet" ? 10.5 : 11.5,
+        tourMode ? 12 : viewMode === "planet" ? 22 : 25,
       );
       updateCamera();
     },
@@ -1067,28 +1276,35 @@ export async function initLifeMap(container) {
   root.querySelector("[data-map-zoom-in]").addEventListener("click", () => {
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
-    radius = Math.max(tourMode ? 5.4 : 11.5, radius - 1.8);
+    radius = Math.max(
+      tourMode ? 5.4 : viewMode === "planet" ? 10.5 : 11.5,
+      radius - 1.8,
+    );
     updateCamera();
   });
   root.querySelector("[data-map-zoom-out]").addEventListener("click", () => {
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
-    radius = Math.min(tourMode ? 12 : 25, radius + 1.8);
+    radius = Math.min(
+      tourMode ? 12 : viewMode === "planet" ? 22 : 25,
+      radius + 1.8,
+    );
     updateCamera();
   });
   root.querySelector("[data-map-reset]").addEventListener("click", () => {
-    userAdjustedView = false;
-    azimuth = 0.68;
-    polar = 0.8;
-    radius = container.clientWidth < 520 ? 20.4 : 19.2;
-    tourManualUntil = 0;
-    updateCamera();
+    if (tourMode) exitTourMode();
+    card.classList.remove("is-visible");
+    selectionRing.visible = false;
+    selectedId = null;
+    labelEntries.forEach((entry) => entry.button.classList.remove("is-active"));
+    setViewMode("planet");
   });
 
   const enterTourButton = root.querySelector("[data-map-tour]");
   const exitTourButton = root.querySelector("[data-map-exit]");
 
   function enterTourMode() {
+    if (viewMode === "planet") setViewMode("local");
     tourMode = true;
     root.classList.add("is-touring");
     document.body.classList.add("map-tour-open");
@@ -1109,13 +1325,7 @@ export async function initLifeMap(container) {
     document.body.classList.remove("map-tour-open");
     enterTourButton.hidden = false;
     exitTourButton.hidden = true;
-    target.set(0, 0.38, 0);
-    azimuth = 0.68;
-    polar = 0.8;
-    radius = container.clientWidth < 520 ? 20.4 : 19.2;
-    tourManualUntil = 0;
-    userAdjustedView = false;
-    updateCamera();
+    setViewMode("local");
   }
 
   enterTourButton.addEventListener("click", enterTourMode);
@@ -1125,12 +1335,29 @@ export async function initLifeMap(container) {
   });
 
   const projected = new THREE.Vector3();
+  const labelWorld = new THREE.Vector3();
+  const planetCenter = new THREE.Vector3();
+  const cameraDirection = new THREE.Vector3();
   function updateLabels() {
     const width = container.clientWidth;
     const height = container.clientHeight;
+    if (viewMode === "planet") planet.group.getWorldPosition(planetCenter);
     labelEntries.forEach((entry) => {
-      projected.copy(entry.world).project(camera);
-      const visible = projected.z < 1;
+      let visible;
+      if (viewMode === "planet" && entry.planetAnchor) {
+        entry.planetAnchor.getWorldPosition(labelWorld);
+        cameraDirection.copy(camera.position).sub(labelWorld);
+        labelWorld.subVectors(labelWorld, planetCenter);
+        visible = labelWorld.dot(cameraDirection) > 0;
+      } else {
+        labelWorld.copy(entry.localWorld);
+        visible = true;
+      }
+      if (viewMode === "planet" && entry.planetAnchor) {
+        entry.planetAnchor.getWorldPosition(labelWorld);
+      }
+      projected.copy(labelWorld).project(camera);
+      visible = visible && projected.z < 1;
       entry.button.hidden = !visible;
       if (!visible) return;
       const x = THREE.MathUtils.clamp(
@@ -1161,6 +1388,10 @@ export async function initLifeMap(container) {
     elapsed += delta;
     fill.position.x = 7 + Math.sin(elapsed * 0.3) * 0.5;
     updateWalker(delta, elapsed);
+    if (viewMode === "planet") {
+      if (!dragging && !userAdjustedView) planet.group.rotation.y += delta * 0.055;
+      planet.group.position.y = planet.baseY + Math.sin(elapsed * 0.72) * 0.055;
+    }
     if (tourMode) {
       const heading = walker.group.rotation.y;
       if (performance.now() > tourManualUntil) {
@@ -1192,6 +1423,7 @@ export async function initLifeMap(container) {
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
+  setViewMode("planet");
   resize();
   render();
 
