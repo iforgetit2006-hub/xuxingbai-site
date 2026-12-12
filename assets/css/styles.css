@@ -717,6 +717,56 @@ button {
   gap: 0.35rem;
 }
 
+.life-map__avatar-action {
+  color: #143a55 !important;
+  background: #ffe37a !important;
+  border-color: #f0c644 !important;
+  font-weight: 800;
+}
+
+.life-map__avatar-speech {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 5;
+  display: grid;
+  gap: 0.22rem;
+  width: min(15rem, calc(100% - 2rem));
+  padding: 0.72rem 0.85rem;
+  color: #173451;
+  background: rgba(255, 255, 255, 0.97);
+  border: 1px solid rgba(23, 52, 81, 0.14);
+  border-radius: 1rem 1rem 1rem 0.25rem;
+  box-shadow: 0 0.9rem 2.2rem rgba(1, 20, 39, 0.26);
+  pointer-events: none;
+  transform: translate(-50%, -100%);
+  animation: avatar-speech-in 220ms var(--ease-out);
+}
+
+.life-map__avatar-speech::after {
+  content: "";
+  position: absolute;
+  left: 1.1rem;
+  bottom: -0.4rem;
+  width: 0.8rem;
+  height: 0.8rem;
+  background: rgba(255, 255, 255, 0.97);
+  border-right: 1px solid rgba(23, 52, 81, 0.14);
+  border-bottom: 1px solid rgba(23, 52, 81, 0.14);
+  transform: rotate(45deg);
+}
+
+.life-map__avatar-speech strong {
+  color: #168baa;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+}
+
+.life-map__avatar-speech span {
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
 .life-map__enter-tour,
 .life-map__exit-tour {
   position: absolute;
@@ -2239,6 +2289,13 @@ body.map-tour-open .ambient-grid {
   }
   50% {
     transform: translate3d(0, -0.8rem, 0) rotate(4deg);
+  }
+}
+
+@keyframes avatar-speech-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, calc(-100% + 0.45rem)) scale(0.94);
   }
 }
 

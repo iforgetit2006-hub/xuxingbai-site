@@ -1267,9 +1267,15 @@ export async function initLifeMap(container, options = {}) {
 
   const walker = createWalker();
   worldRoot.add(walker.group);
+  walker.group.userData.isAvatar = true;
+  walker.group.traverse((object) => {
+    object.userData.isAvatar = true;
+  });
   const walkPath = [];
   let walkPhase = 0;
   let tourMode = false;
+  let greetingUntil = 0;
+  let greetingIndex = 0;
 
   const selectionRing = mesh(
     new THREE.RingGeometry(0.66, 0.86, 40),
@@ -1290,6 +1296,9 @@ export async function initLifeMap(container, options = {}) {
   const cardDescription = root.querySelector("[data-map-place-description]");
   const cardLink = root.querySelector("[data-map-place-link]");
   const collectionsRoot = root.querySelector("[data-map-place-collections]");
+  const avatarSpeech = root.querySelector("[data-avatar-speech]");
+  const avatarSpeechText = root.querySelector("[data-avatar-speech-text]");
+  const avatarAction = root.querySelector("[data-avatar-action]");
   let collectionsRequest = 0;
 
   const labelEntries = places.map((place, index) => {
@@ -1320,6 +1329,56 @@ export async function initLifeMap(container, options = {}) {
   });
 
   let selectedId = null;
+  const GENERAL_GREETINGS = [
+    "你好，我是阿衡。今天想先去哪里看看？",
+    "欢迎来到我的小星球。拖动可以环绕，点地点就能走进去。",
+    "最近在练吉他，也想去球场跑一跑。你今天过得怎么样？",
+    "如果愿意，可以在交流区给我留一句话。",
+  ];
+  const PLACE_GREETINGS = {
+    home: ["欢迎来到家里。这里最适合慢慢放松。", "家是重新整理生活节奏的地方。"],
+    study: ["书房里放着最近在读的书，点开地点就能看到书架。", "今天想读一点什么？"],
+    music: ["琴房里最近在循环几首歌，点开地点可以看歌单。", "弹得不完美也没关系，和弦会慢慢连起来。"],
+    football: ["到球场了。先热身，再认真踢一场。", "喜欢足球，也喜欢那种只盯住下一脚球的感觉。"],
+    company: ["公司是协作和解决问题的地方，节奏快，但也要保持清醒。", "这一站先不多聊工作，去别处走走？"],
+    solitude: ["这里适合一个人待一会儿，不需要解释什么。", "安静不是无聊，是让思绪重新落回自己的位置。"],
+  };
+
+  function isAvatarObject(object) {
+    let current = object;
+    while (current) {
+      if (current.userData?.isAvatar) return true;
+      current = current.parent;
+    }
+    return false;
+  }
+
+  function greetWalker() {
+    const messages = selectedId
+      ? (PLACE_GREETINGS[selectedId] || GENERAL_GREETINGS)
+      : GENERAL_GREETINGS;
+    const message = messages[greetingIndex % messages.length];
+    greetingIndex += 1;
+    greetingUntil = performance.now() + 4600;
+    if (avatarSpeech && avatarSpeechText) {
+      avatarSpeechText.textContent = message;
+      avatarSpeech.hidden = false;
+    }
+    walkPath.length = 0;
+    walker.group.rotation.y = azimuth;
+    if (tourMode) {
+      tourManualUntil = performance.now() + 4800;
+      target.set(walker.group.position.x, 0.82, walker.group.position.z);
+      radius = Math.min(radius, 6.7);
+      updateCamera();
+    } else {
+      target.set(walker.group.position.x, 0.84, walker.group.position.z);
+      polar = 0.94;
+      radius = Math.min(radius, 9.4);
+      userAdjustedView = true;
+      updateCamera();
+    }
+  }
 
   function createCollectionGroup(label, items) {
     const section = document.createElement("section");
@@ -1421,6 +1480,7 @@ export async function initLifeMap(container, options = {}) {
     selectionRing.position.set(place.position.x, 0.16, place.position.z);
     selectionRing.visible = true;
     setWalkerDestination(place);
+    if (avatarSpeech) avatarSpeech.hidden = true;
     renderPlaceCollections(place);
     labelEntries.forEach((entry) => {
       entry.button.classList.toggle("is-active", entry.place.id === place.id);
@@ -1472,6 +1532,8 @@ export async function initLifeMap(container, options = {}) {
       fill.intensity = 4.2;
       warm.intensity = 4.8;
       rim.intensity = 2.8;
+      if (avatarAction) avatarAction.hidden = true;
+      if (avatarSpeech) avatarSpeech.hidden = true;
     } else {
       target.set(
         focusPlace?.position.x || 0,
@@ -1489,6 +1551,7 @@ export async function initLifeMap(container, options = {}) {
       fill.intensity = 9.5;
       warm.intensity = 6.8;
       rim.intensity = 1.2;
+      if (avatarAction) avatarAction.hidden = false;
     }
     updateCamera();
   }
@@ -1536,6 +1599,14 @@ export async function initLifeMap(container, options = {}) {
       0.04 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.035 : Math.sin(elapsed * 1.4) * 0.01);
     walker.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.12;
     walker.torso.scale.y = 1 + Math.sin(elapsed * 1.5) * 0.012;
+    const greeting = performance.now() < greetingUntil;
+    if (greeting) {
+      walker.rightArm.rotation.z = 1.34 - Math.sin(performance.now() * 0.013) * 0.24;
+      walker.rightArm.rotation.x = -0.24;
+      walker.headGroup.rotation.y = Math.sin(elapsed * 3.2) * 0.08;
+    } else if (avatarSpeech && !avatarSpeech.hidden) {
+      avatarSpeech.hidden = true;
+    }
   }
 
   function resize() {
@@ -1596,6 +1667,10 @@ export async function initLifeMap(container, options = {}) {
     const hitRoots = viewMode === "planet" ? [planet.group] : [worldRoot];
     const hits = raycaster.intersectObjects(hitRoots, true);
     for (const hit of hits) {
+      if (isAvatarObject(hit.object)) {
+        greetWalker();
+        return;
+      }
       const placeId = findPlaceId(hit.object);
       if (!placeId) continue;
       const index = places.findIndex((place) => place.id === placeId);
@@ -1668,6 +1743,7 @@ export async function initLifeMap(container, options = {}) {
     tourManualUntil = 0;
     userAdjustedView = true;
     updateCamera();
+    window.setTimeout(greetWalker, 420);
   }
 
   function exitTourMode() {
@@ -1681,6 +1757,7 @@ export async function initLifeMap(container, options = {}) {
 
   enterTourButton.addEventListener("click", enterTourMode);
   exitTourButton.addEventListener("click", exitTourMode);
+  if (avatarAction) avatarAction.addEventListener("click", greetWalker);
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && tourMode) exitTourMode();
   });
@@ -1689,6 +1766,7 @@ export async function initLifeMap(container, options = {}) {
   const labelWorld = new THREE.Vector3();
   const planetCenter = new THREE.Vector3();
   const cameraDirection = new THREE.Vector3();
+  const avatarSpeechAnchor = new THREE.Vector3();
   function updateLabels() {
     const width = container.clientWidth;
     const height = container.clientHeight;
@@ -1724,6 +1802,15 @@ export async function initLifeMap(container, options = {}) {
       entry.button.style.left = `${x}px`;
       entry.button.style.top = `${y}px`;
     });
+    if (avatarSpeech && !avatarSpeech.hidden && viewMode !== "planet") {
+      walker.headGroup.getWorldPosition(avatarSpeechAnchor);
+      avatarSpeechAnchor.y += 0.42;
+      projected.copy(avatarSpeechAnchor).project(camera);
+      const speechVisible = projected.z < 1;
+      avatarSpeech.style.opacity = speechVisible ? "1" : "0";
+      avatarSpeech.style.left = `${(projected.x * 0.5 + 0.5) * width}px`;
+      avatarSpeech.style.top = `${(-projected.y * 0.5 + 0.5) * height}px`;
+    }
   }
 
   let frame = 0;
