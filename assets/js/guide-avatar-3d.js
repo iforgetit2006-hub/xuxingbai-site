@@ -17,8 +17,8 @@ export async function initGuideAvatar3D(container) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 20);
-  camera.position.set(0, 1.0, 3.35);
-  camera.lookAt(0, 0.84, 0);
+  camera.position.set(0, 0.88, 3.76);
+  camera.lookAt(0, 0.68, 0);
 
   scene.add(new THREE.HemisphereLight(0xfff8e8, 0x4a6d78, 2.35));
   const key = new THREE.DirectionalLight(0xffffff, 3.0);
@@ -29,11 +29,11 @@ export async function initGuideAvatar3D(container) {
   scene.add(rim);
 
   const loader = new GLTFLoader();
-  const gltf = await loader.loadAsync("./media/avatar/personal-cartoon.glb");
+  const gltf = await loader.loadAsync("./media/avatar/personal-cartoon-guide.glb");
   const model = gltf.scene;
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
-  const scale = 1.7 / Math.max(0.001, size.y);
+  const scale = 1.28 / Math.max(0.001, size.y);
   model.scale.setScalar(scale);
   model.updateMatrixWorld(true);
   const scaledBounds = new THREE.Box3().setFromObject(model);
@@ -72,8 +72,9 @@ export async function initGuideAvatar3D(container) {
   let dragging = false;
   let previousX = 0;
   let previousY = 0;
-  let targetRotation = 0;
-  let currentRotation = 0;
+  const frontRotation = 0.32;
+  let targetRotation = frontRotation;
+  let currentRotation = frontRotation;
   let targetTilt = 0;
   let currentTilt = 0;
   let celebrationUntil = 0;
@@ -94,7 +95,7 @@ export async function initGuideAvatar3D(container) {
     const delta = Math.min(clock.getDelta(), 0.05);
     const now = performance.now();
     if (!dragging && now - lastInteraction > 2200) {
-      targetRotation += (0 - targetRotation) * 0.045;
+      targetRotation += (frontRotation - targetRotation) * 0.045;
     }
     currentRotation += (targetRotation - currentRotation) * 0.1;
     currentTilt += (targetTilt - currentTilt) * 0.1;
