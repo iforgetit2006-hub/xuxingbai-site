@@ -816,6 +816,8 @@ function createWalker() {
     sideburn.rotation.z = side * 0.08;
   }
 
+  const eyes = [];
+  const brows = [];
   for (const side of [-1, 1]) {
     const eyeWhite = mesh(new THREE.SphereGeometry(0.026, 12, 8), 0xf6f2e8);
     eyeWhite.scale.set(1.1, 0.72, 0.55);
@@ -831,6 +833,9 @@ function createWalker() {
       0x242124,
     );
     brow.rotation.z = side * -0.08;
+    brow.userData.baseY = 0.112;
+    eyes.push({ white: eyeWhite, pupil });
+    brows.push(brow);
   }
 
   const nose = mesh(new THREE.SphereGeometry(0.028, 12, 8), skinLight);
@@ -937,7 +942,18 @@ function createWalker() {
     group.add(leg);
   }
 
-  return { group, headGroup, torso, leftArm, rightArm, leftLeg, rightLeg };
+  return {
+    group,
+    headGroup,
+    torso,
+    leftArm,
+    rightArm,
+    leftLeg,
+    rightLeg,
+    eyes,
+    brows,
+    mouth: smile,
+  };
 }
 
 const PLANET_POINTS = {
@@ -1275,6 +1291,8 @@ export async function initLifeMap(container, options = {}) {
   let walkPhase = 0;
   let tourMode = false;
   let greetingUntil = 0;
+  let talkingUntil = 0;
+  let pointingUntil = 0;
   let greetingIndex = 0;
 
   const selectionRing = mesh(
@@ -1360,6 +1378,7 @@ export async function initLifeMap(container, options = {}) {
     const message = messages[greetingIndex % messages.length];
     greetingIndex += 1;
     greetingUntil = performance.now() + 4600;
+    talkingUntil = performance.now() + 2100;
     if (avatarSpeech && avatarSpeechText) {
       avatarSpeechText.textContent = message;
       avatarSpeech.hidden = false;
@@ -1570,6 +1589,7 @@ export async function initLifeMap(container, options = {}) {
       new THREE.Vector3(0, 0.04, 0.8),
       new THREE.Vector3(destination.x, 0.04, destination.z),
     );
+    pointingUntil = performance.now() + 1250;
   }
 
   function updateWalker(delta, elapsed) {
@@ -1599,13 +1619,36 @@ export async function initLifeMap(container, options = {}) {
       0.04 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.035 : Math.sin(elapsed * 1.4) * 0.01);
     walker.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.12;
     walker.torso.scale.y = 1 + Math.sin(elapsed * 1.5) * 0.012;
-    const greeting = performance.now() < greetingUntil;
+    const now = performance.now();
+    const blinkCycle = (elapsed + 0.8) % 4.6;
+    const blinking = blinkCycle > 4.46 || (blinkCycle > 0.12 && blinkCycle < 0.22);
+    for (const eye of walker.eyes) {
+      eye.white.scale.y = blinking ? 0.06 : 0.72;
+      eye.pupil.scale.y = blinking ? 0.08 : 1;
+    }
+    const talking = now < talkingUntil;
+    walker.mouth.scale.y = talking
+      ? 0.72 + Math.abs(Math.sin(now * 0.021)) * 0.9
+      : 1;
+    walker.mouth.position.y = -0.085 + (talking ? Math.sin(now * 0.018) * 0.005 : 0);
+    const greeting = now < greetingUntil;
+    walker.brows.forEach((brow) => {
+      brow.position.y = greeting ? brow.userData.baseY + 0.014 : brow.userData.baseY;
+    });
     if (greeting) {
-      walker.rightArm.rotation.z = 1.34 - Math.sin(performance.now() * 0.013) * 0.24;
+      walker.rightArm.rotation.z = 1.34 - Math.sin(now * 0.013) * 0.24;
       walker.rightArm.rotation.x = -0.24;
       walker.headGroup.rotation.y = Math.sin(elapsed * 3.2) * 0.08;
+      walker.headGroup.rotation.x = Math.sin(elapsed * 2.6) * 0.025;
+    } else if (now < pointingUntil) {
+      walker.rightArm.rotation.x = -1.12;
+      walker.rightArm.rotation.z = 0.16;
+      walker.headGroup.rotation.x = -0.04;
     } else if (avatarSpeech && !avatarSpeech.hidden) {
       avatarSpeech.hidden = true;
+      walker.headGroup.rotation.x = 0;
+    } else {
+      walker.headGroup.rotation.x = 0;
     }
   }
 
