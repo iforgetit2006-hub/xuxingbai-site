@@ -1274,7 +1274,7 @@ function createPlanetStars(parent) {
 }
 
 function createInteriorShell(group, floorColor, wallColor) {
-  box(group, [9, 0.16, 6.2], [0, 0.02, 0], floorColor, { roughness: 0.92 });
+  box(group, [9, 0.16, 12], [0, 0.02, 2.8], floorColor, { roughness: 0.92 });
   box(group, [9, 3.8, 0.16], [0, 1.9, -3.05], wallColor, { roughness: 0.94 });
   box(group, [0.16, 3.8, 6.1], [-4.45, 1.9, 0], wallColor, { roughness: 0.94 });
   box(group, [0.16, 3.8, 6.1], [4.45, 1.9, 0], wallColor, { roughness: 0.94 });
@@ -1994,6 +1994,11 @@ export async function initLifeMap(container, options = {}) {
       musicAudio?.pause();
       return;
     }
+    recordTracks = [...BUILTIN_RECORDS];
+    if (recordTitle) recordTitle.textContent = "选择一张唱片";
+    if (recordSubtitle) recordSubtitle.textContent = "原创环境音乐 · 可随时暂停";
+    renderRecords(recordTracks);
+    setRecordPlayingState(null);
     let userTracks = [];
     try {
       const store = getStore();
@@ -2011,11 +2016,12 @@ export async function initLifeMap(container, options = {}) {
     } catch (error) {
       console.warn("唱片机歌单读取失败", error);
     }
-    recordTracks = [...userTracks, ...BUILTIN_RECORDS];
-    if (recordTitle) recordTitle.textContent = "选择一张唱片";
-    if (recordSubtitle) recordSubtitle.textContent = "原创环境音乐 · 可随时暂停";
-    renderRecords(recordTracks);
-    setRecordPlayingState(null);
+    if (userTracks.length) {
+      recordTracks = [...userTracks, ...BUILTIN_RECORDS];
+      renderRecords(recordTracks);
+      const active = recordTracks.find((track) => track.audio_url === activeRecordUrl);
+      setRecordPlayingState(active || null);
+    }
   }
 
   function renderInteriorLabels(placeId) {
