@@ -1,6 +1,10 @@
 const defaultConfig = {
   name: "阿衡",
-  greeting: "你好，我是你的生活导游。",
+  greeting: "你好，我是阿衡，你的 3D 生活导游。欢迎来到我的空间。",
+  intro: [
+    "你好，我是阿衡，你的 3D 生活导游。",
+    "欢迎来到我的空间。这里收藏足球、吉他、阅读，以及书房、琴房、球场和家里的日常。",
+  ],
   sections: {},
   tour: [],
 };
@@ -28,9 +32,15 @@ export async function initGuideGuide() {
   const avatar3dHost = avatar?.querySelector("[data-guide-avatar-3d]");
   if (!root || !panel || !launcher || !tourButton || !message || !avatar) return;
 
-  const config = await loadGuideConfig();
+  let config = defaultConfig;
+  const configPromise = loadGuideConfig();
   message.textContent = config.greeting;
   launcher.setAttribute("aria-label", `打开${config.name}的导览`);
+  configPromise.then((loadedConfig) => {
+    config = loadedConfig;
+    launcher.setAttribute("aria-label", `打开${config.name}的导览`);
+    if (!introPlayed) message.textContent = config.greeting;
+  });
 
   let isOpen = false;
   let tourIndex = -1;
@@ -39,14 +49,18 @@ export async function initGuideGuide() {
   let pointerFrame = 0;
   let avatar3dPromise = null;
   let avatar3dController = null;
+  let introPlayed = false;
+  const introTimers = [];
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-19")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-22")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
         avatar.classList.add("is-3d");
+        controller.setActive(isOpen);
+        if (isOpen) controller.celebrate();
         return controller;
       })
       .catch((error) => {
@@ -62,6 +76,7 @@ export async function initGuideGuide() {
     launcher.setAttribute("aria-expanded", "true");
     ensureAvatar3d().then((controller) => controller?.setActive(true));
     gesture();
+    playIntro();
   };
 
   const closeGuide = () => {
@@ -82,10 +97,29 @@ export async function initGuideGuide() {
     );
   };
 
+  function playIntro() {
+    if (introPlayed) return;
+    introPlayed = true;
+    const lines =
+      Array.isArray(config.intro) && config.intro.length
+        ? config.intro
+        : [config.greeting];
+    lines.forEach((text, index) => {
+      const timer = window.setTimeout(() => {
+        if (!isOpen) return;
+        setMessage(text);
+        gesture();
+        avatar3dController?.celebrate();
+      }, index * (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 900 : 2400));
+      introTimers.push(timer);
+    });
+  }
+
   function gesture() {
     avatar.classList.remove("is-gesturing");
     void avatar.offsetWidth;
     avatar.classList.add("is-gesturing");
+    avatar3dController?.celebrate();
     window.setTimeout(() => avatar.classList.remove("is-gesturing"), 900);
   }
 
@@ -96,6 +130,7 @@ export async function initGuideGuide() {
   });
 
   tourButton.addEventListener("click", () => {
+    introTimers.forEach((timer) => window.clearTimeout(timer));
     if (!config.tour?.length) return;
     touring = true;
     tourIndex += 1;
@@ -167,17 +202,16 @@ export async function initGuideGuide() {
     avatarImage?.style.setProperty("--guide-shift-x", "0px");
   });
 
-  if (window.innerWidth > 720) {
-    window.setTimeout(() => {
-      if (!isOpen) openGuide();
-    }, 1300);
-  }
+  window.setTimeout(() => {
+    if (!isOpen) openGuide();
+  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1100);
 
   window.addEventListener(
     "pagehide",
     () => {
       sectionObserver.disconnect();
       avatar3dController?.dispose();
+      introTimers.forEach((timer) => window.clearTimeout(timer));
       window.cancelAnimationFrame(pointerFrame);
     },
     { once: true },

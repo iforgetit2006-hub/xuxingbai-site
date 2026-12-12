@@ -518,6 +518,28 @@ button {
 
 .hero__meta div {
   min-width: 7rem;
+  padding: 0.72rem 0.82rem;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(23, 52, 81, 0.09);
+  border-radius: 0.85rem;
+  box-shadow: 0 0.55rem 1.3rem rgba(40, 104, 137, 0.07);
+  backdrop-filter: blur(10px);
+}
+
+.hero__meta div:nth-child(1) {
+  background: rgba(94, 229, 198, 0.2);
+}
+
+.hero__meta div:nth-child(2) {
+  background: rgba(255, 218, 99, 0.24);
+}
+
+.hero__meta div:nth-child(3) {
+  background: rgba(89, 205, 247, 0.18);
+}
+
+.hero__meta div:nth-child(4) {
+  background: rgba(181, 154, 255, 0.17);
 }
 
 .hero__meta dt {
@@ -2141,7 +2163,7 @@ body.map-tour-open .ambient-grid {
   color: var(--accent-ink);
   background:
     radial-gradient(circle at 35% 28%, #fffdf6, transparent 20%),
-    #72e3c1;
+    #5fe2c2;
   border-radius: 50%;
   font-family: var(--font-display);
   font-size: 0.9rem;
@@ -2149,9 +2171,9 @@ body.map-tour-open .ambient-grid {
 
 .guide-panel {
   display: grid;
-  grid-template-columns: minmax(12rem, 1fr) 10rem;
-  gap: 0.7rem;
-  width: min(28rem, calc(100vw - 1.5rem));
+  grid-template-columns: minmax(13rem, 1fr) 13.5rem;
+  gap: 0.9rem;
+  width: min(34rem, calc(100vw - 1.5rem));
   opacity: 0;
   pointer-events: none;
   transform: translateY(1rem) scale(0.97);
@@ -2174,11 +2196,13 @@ body.map-tour-open .ambient-grid {
 .guide-dialogue {
   position: relative;
   align-self: center;
-  padding: 1rem;
-  background: rgba(255, 255, 255, 0.97);
-  border: 1px solid rgba(23, 52, 81, 0.13);
+  padding: 1.1rem 1.15rem;
+  background:
+    radial-gradient(circle at 90% 10%, rgba(255, 216, 81, 0.34), transparent 8rem),
+    linear-gradient(145deg, rgba(252, 255, 248, 0.97), rgba(220, 250, 244, 0.96));
+  border: 1px solid rgba(29, 139, 147, 0.19);
   border-radius: 1rem 1rem 0.25rem 1rem;
-  box-shadow: 0 1rem 3rem rgba(34, 99, 135, 0.16);
+  box-shadow: 0 1.2rem 3.2rem rgba(27, 97, 120, 0.2);
   backdrop-filter: blur(16px);
 }
 
@@ -2189,17 +2213,17 @@ body.map-tour-open .ambient-grid {
   bottom: 0.8rem;
   width: 0.8rem;
   height: 0.8rem;
-  background: rgba(255, 255, 255, 0.97);
+  background: rgba(240, 255, 249, 0.98);
   border-right: 1px solid rgba(23, 52, 81, 0.13);
   border-bottom: 1px solid rgba(23, 52, 81, 0.13);
   transform: rotate(-45deg);
 }
 
 .guide-dialogue__message {
-  min-height: 3.8rem;
+  min-height: 4.4rem;
   margin: 0.65rem 0 0.8rem;
   color: #49657c;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   line-height: 1.65;
   transition: opacity 160ms ease;
 }
@@ -2227,17 +2251,19 @@ body.map-tour-open .ambient-grid {
 
 .guide-avatar {
   position: relative;
-  width: 10rem;
-  height: 12.7rem;
+  width: 13.5rem;
+  height: 17rem;
   overflow: hidden;
   background:
     linear-gradient(90deg, transparent 49.7%, rgba(37, 116, 151, 0.1) 50%, transparent 50.3%),
     linear-gradient(0deg, transparent 49.7%, rgba(37, 116, 151, 0.08) 50%, transparent 50.3%),
     radial-gradient(circle at 50% 28%, rgba(255, 255, 255, 0.94), transparent 29%),
-    linear-gradient(150deg, #eefcff, #bdeedf);
+    linear-gradient(150deg, #e8fdff, #adf0df);
   border: 1px solid rgba(23, 52, 81, 0.12);
   border-radius: 1.3rem 1.3rem 2.2rem 2.2rem;
-  box-shadow: 0 1rem 3rem rgba(24, 49, 44, 0.14);
+  box-shadow:
+    0 1.2rem 3rem rgba(24, 91, 103, 0.2),
+    0 0 0 0.3rem rgba(255, 255, 255, 0.16);
 }
 
 .guide-avatar::before {
@@ -2896,13 +2922,13 @@ body.map-tour-open .ambient-grid {
   }
 
   .guide-panel {
-    grid-template-columns: minmax(0, 1fr) 6.8rem;
+    grid-template-columns: minmax(0, 1fr) 8.2rem;
     width: calc(100vw - 1.5rem);
   }
 
   .guide-avatar {
-    width: 6.8rem;
-    height: 9rem;
+    width: 8.2rem;
+    height: 11.2rem;
   }
 
   .guide-dialogue {

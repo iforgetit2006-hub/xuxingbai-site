@@ -17,8 +17,8 @@ export async function initGuideAvatar3D(container) {
 
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(31, 1, 0.1, 20);
-  camera.position.set(0, 1.0, 3.65);
-  camera.lookAt(0, 0.82, 0);
+  camera.position.set(0, 1.0, 3.35);
+  camera.lookAt(0, 0.84, 0);
 
   scene.add(new THREE.HemisphereLight(0xfff8e8, 0x4a6d78, 2.35));
   const key = new THREE.DirectionalLight(0xffffff, 3.0);
@@ -33,7 +33,7 @@ export async function initGuideAvatar3D(container) {
   const model = gltf.scene;
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
-  const scale = 1.58 / Math.max(0.001, size.y);
+  const scale = 1.7 / Math.max(0.001, size.y);
   model.scale.setScalar(scale);
   model.updateMatrixWorld(true);
   const scaledBounds = new THREE.Box3().setFromObject(model);
@@ -76,6 +76,7 @@ export async function initGuideAvatar3D(container) {
   let currentRotation = -0.16;
   let targetTilt = 0;
   let currentTilt = 0;
+  let celebrationUntil = 0;
   const clock = new THREE.Clock();
 
   function resize() {
@@ -93,9 +94,18 @@ export async function initGuideAvatar3D(container) {
     if (!dragging) targetRotation += delta * 0.18;
     currentRotation += (targetRotation - currentRotation) * 0.1;
     currentTilt += (targetTilt - currentTilt) * 0.1;
+    const now = performance.now();
+    const celebrating = now < celebrationUntil;
     pivot.rotation.y = currentRotation;
-    pivot.rotation.x = currentTilt;
-    pivot.position.y = Math.sin(clock.elapsedTime * 1.2) * 0.012;
+    pivot.rotation.x =
+      currentTilt + (celebrating ? Math.sin(now * 0.018) * 0.075 : 0);
+    pivot.position.y =
+      Math.sin(clock.elapsedTime * 1.2) * 0.012 +
+      (celebrating ? Math.abs(Math.sin(now * 0.016)) * 0.045 : 0);
+    const celebrationScale = celebrating
+      ? 1 + Math.abs(Math.sin(now * 0.016)) * 0.035
+      : 1;
+    pivot.scale.setScalar(celebrationScale);
     renderer.render(scene, camera);
   }
 
@@ -130,6 +140,11 @@ export async function initGuideAvatar3D(container) {
   render();
 
   return {
+    celebrate() {
+      celebrationUntil = performance.now() + 1800;
+      targetRotation += 0.42;
+      targetTilt = -0.07;
+    },
     setActive(nextActive) {
       active = nextActive;
       if (nextActive) clock.getDelta();
