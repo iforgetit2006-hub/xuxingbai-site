@@ -772,8 +772,87 @@ button {
   width: min(21rem, calc(100% - 3rem));
 }
 
+.life-map.is-planet-view {
+  background:
+    radial-gradient(circle at 52% 42%, rgba(71, 224, 255, 0.24), transparent 31%),
+    radial-gradient(circle at 16% 20%, rgba(255, 212, 71, 0.16), transparent 18%),
+    radial-gradient(circle at 88% 76%, rgba(255, 99, 79, 0.16), transparent 22%),
+    linear-gradient(154deg, #06142c 0%, #082d4d 52%, #075368 100%);
+  border-color: rgba(113, 224, 255, 0.22);
+  box-shadow:
+    0 1.8rem 5rem rgba(4, 22, 45, 0.34),
+    inset 0 0 5rem rgba(72, 205, 245, 0.1);
+}
+
+.life-map.is-planet-view::before {
+  opacity: 0.68;
+  background-image:
+    radial-gradient(circle, rgba(255, 255, 255, 0.78) 0 1px, transparent 1.4px),
+    radial-gradient(circle, rgba(116, 235, 255, 0.62) 0 1px, transparent 1.6px);
+  background-position: 0 0, 2rem 1.2rem;
+  background-size: 4.2rem 4.2rem, 7.4rem 7.4rem;
+  mask-image: radial-gradient(circle at center, #000 20%, transparent 82%);
+}
+
+.life-map.is-planet-view::after {
+  background:
+    linear-gradient(180deg, rgba(5, 18, 42, 0.08), transparent 26%, transparent 72%, rgba(4, 17, 36, 0.45)),
+    radial-gradient(circle at 50% 46%, transparent 42%, rgba(1, 12, 29, 0.56) 100%);
+}
+
+.life-map.is-planet-view .life-map__topbar {
+  color: rgba(224, 248, 255, 0.74);
+}
+
+.life-map.is-planet-view .life-map__topbar span {
+  color: #def8ff;
+  background: rgba(5, 28, 53, 0.68);
+  border-color: rgba(119, 232, 255, 0.2);
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 12, 28, 0.2);
+}
+
+.life-map.is-planet-view .life-map__topbar span:first-child {
+  color: #76eaff;
+}
+
+.life-map.is-planet-view .map-label {
+  color: #f5fcff;
+  background: rgba(6, 33, 59, 0.82);
+  border-color: rgba(111, 225, 255, 0.26);
+  box-shadow:
+    0 0.7rem 1.7rem rgba(0, 11, 27, 0.35),
+    0 0 1.1rem rgba(74, 213, 242, 0.12);
+}
+
+.life-map.is-planet-view .map-label__name {
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
+}
+
+.life-map.is-planet-view .map-label:hover,
+.life-map.is-planet-view .map-label:focus-visible,
+.life-map.is-planet-view .map-label.is-active {
+  color: #143a55;
+  background: #ffe36f;
+  border-color: #fff2b3;
+}
+
+.life-map.is-planet-view .life-map__enter-tour {
+  background: rgba(255, 99, 79, 0.94);
+  border-color: rgba(255, 226, 193, 0.42);
+  box-shadow:
+    0 0.8rem 2rem rgba(210, 66, 47, 0.26),
+    0 0 1.4rem rgba(255, 139, 108, 0.2);
+}
+
+.life-map.is-planet-view .life-map__controls button {
+  color: #eefcff;
+  background: rgba(5, 31, 57, 0.74);
+  border-color: rgba(116, 229, 255, 0.22);
+  box-shadow: 0 0.4rem 1rem rgba(0, 11, 27, 0.28);
+}
+
 .life-map.is-planet-view .life-map__controls button[data-map-reset] {
-  color: #173451;
+  color: #143a55;
   background: #ffe37a;
   border-color: #f0c644;
 }

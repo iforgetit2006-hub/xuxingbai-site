@@ -852,24 +852,81 @@ function createMiniLandmark(place) {
   return group;
 }
 
+function createPlanetStars(parent) {
+  const positions = [];
+  let seed = 73;
+  for (let index = 0; index < 320; index += 1) {
+    seed = (seed * 16807) % 2147483647;
+    const z = ((seed % 2000) / 1000) - 1;
+    seed = (seed * 16807) % 2147483647;
+    const angle = (seed % 10000) / 10000 * Math.PI * 2;
+    seed = (seed * 16807) % 2147483647;
+    const radius = 8 + (seed % 1800) / 100;
+    const planar = Math.sqrt(Math.max(0, 1 - z * z));
+    positions.push(
+      Math.cos(angle) * planar * radius,
+      z * radius,
+      Math.sin(angle) * planar * radius,
+    );
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+  const stars = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      color: 0xe7fbff,
+      size: 0.075,
+      transparent: true,
+      opacity: 0.76,
+      depthWrite: false,
+      sizeAttenuation: true,
+    }),
+  );
+  parent.add(stars);
+  return stars;
+}
+
+function createFloatingShard(parent, position, scale, color) {
+  const shard = new THREE.Group();
+  const top = mesh(new THREE.CylinderGeometry(0.56, 0.4, 0.14, 7), color, {
+    roughness: 0.74,
+  });
+  top.position.y = 0.04;
+  shard.add(top);
+  const rock = mesh(new THREE.ConeGeometry(0.42, 0.82, 7), 0x314c67, {
+    roughness: 0.9,
+  });
+  rock.rotation.z = Math.PI;
+  rock.position.y = -0.37;
+  shard.add(rock);
+  shard.position.set(...position);
+  shard.scale.setScalar(scale);
+  parent.add(shard);
+  return shard;
+}
+
 function createPlanet(places) {
   const group = new THREE.Group();
   group.position.set(0, 3.25, 0);
+  group.rotation.set(0.04, 0.3, -0.1);
   const radius = 4.65;
-  const ocean = mesh(new THREE.SphereGeometry(radius, 56, 36), 0x45c7ee, {
-    roughness: 0.5,
-    metalness: 0.04,
+  const ocean = mesh(new THREE.SphereGeometry(radius, 64, 42), 0x24b7dd, {
+    roughness: 0.32,
+    metalness: 0.1,
   });
+  ocean.material.emissive = new THREE.Color(0x063958);
+  ocean.material.emissiveIntensity = 0.08;
   group.add(ocean);
 
   const atmosphere = new THREE.Mesh(
-    new THREE.SphereGeometry(radius * 1.035, 40, 24),
+    new THREE.SphereGeometry(radius * 1.075, 48, 30),
     new THREE.MeshBasicMaterial({
-      color: 0x9fefff,
+      color: 0x67e8ff,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.22,
       side: THREE.BackSide,
       depthWrite: false,
+      blending: THREE.AdditiveBlending,
     }),
   );
   group.add(atmosphere);
@@ -883,11 +940,18 @@ function createPlanet(places) {
   ];
   for (const zone of zones) {
     const normal = new THREE.Vector3(...zone.values).normalize();
+    const shore = mesh(new THREE.SphereGeometry(1, 24, 14), 0xe8f0d8, {
+      roughness: 0.88,
+    });
+    shore.scale.set(zone.scale[0] * 1.08, 0.07, zone.scale[1] * 1.08);
+    shore.position.copy(normal).multiplyScalar(radius + 0.005);
+    shore.quaternion.setFromUnitVectors(up, normal);
+    group.add(shore);
     const patch = mesh(new THREE.SphereGeometry(1, 24, 14), zone.color, {
       roughness: 0.82,
     });
-    patch.scale.set(zone.scale[0], 0.08, zone.scale[1]);
-    patch.position.copy(normal).multiplyScalar(radius + 0.015);
+    patch.scale.set(zone.scale[0], 0.115, zone.scale[1]);
+    patch.position.copy(normal).multiplyScalar(radius + 0.022);
     patch.quaternion.setFromUnitVectors(up, normal);
     group.add(patch);
   }
@@ -912,6 +976,17 @@ function createPlanet(places) {
   secondRing.rotation.x = 1.38;
   secondRing.rotation.z = 0.2;
   group.add(secondRing);
+
+  for (let index = 0; index < 7; index += 1) {
+    const angle = index / 7 * Math.PI * 2;
+    const satellite = mesh(
+      new THREE.SphereGeometry(0.055 + (index % 2) * 0.02, 10, 8),
+      index % 3 === 0 ? 0xffcf5b : index % 3 === 1 ? 0x70e8d0 : 0xbca8ff,
+      { roughness: 0.38 },
+    );
+    satellite.position.set(Math.cos(angle) * 6.15, Math.sin(angle * 1.4) * 0.65, Math.sin(angle) * 6.15);
+    group.add(satellite);
+  }
 
   const anchors = new Map();
   for (const place of places) {
@@ -943,7 +1018,14 @@ function createPlanet(places) {
   const moon = mesh(new THREE.SphereGeometry(0.22, 18, 12), 0xffe69b);
   moon.position.set(4.8, 1.0, 2.7);
   group.add(moon);
-  return { group, anchors, baseY: group.position.y };
+
+  createFloatingShard(group, [-7.2, 1.9, -1.8], 1.05, 0x75e1bb);
+  createFloatingShard(group, [7.4, 2.6, -0.8], 0.82, 0xffca61);
+  createFloatingShard(group, [-6.3, -2.6, 2.7], 0.72, 0xff8d7b);
+  createFloatingShard(group, [5.7, -2.8, 3.1], 0.62, 0x8eddf5);
+  createFloatingShard(group, [0.5, 4.7, -4.8], 0.5, 0xb7a3ff);
+  const stars = createPlanetStars(group);
+  return { group, anchors, baseY: group.position.y, stars };
 }
 
 const PLACE_ZONES = {
@@ -1002,7 +1084,8 @@ export async function initLifeMap(container) {
   let userAdjustedView = false;
   let tourManualUntil = 0;
 
-  scene.add(new THREE.HemisphereLight(0xfff7d8, 0x6aa98f, 2.25));
+  const hemisphere = new THREE.HemisphereLight(0xfff7d8, 0x6aa98f, 2.25);
+  scene.add(hemisphere);
   const key = new THREE.DirectionalLight(0xfff6df, 2.8);
   key.position.set(-5, 10, 7);
   scene.add(key);
@@ -1012,6 +1095,9 @@ export async function initLifeMap(container) {
   const warm = new THREE.PointLight(0xffa17a, 6.8, 19);
   warm.position.set(-7, 3, -2);
   scene.add(warm);
+  const rim = new THREE.DirectionalLight(0x65dcff, 2.2);
+  rim.position.set(8, 5, -9);
+  scene.add(rim);
 
   const worldRoot = new THREE.Group();
   scene.add(worldRoot);
@@ -1124,9 +1210,14 @@ export async function initLifeMap(container) {
     if (isPlanet) {
       target.set(0, planet.baseY, 0);
       azimuth = 0.68;
-      polar = 0.96;
-      radius = container.clientWidth < 520 ? 17.6 : 15.9;
+      polar = 1.02;
+      radius = container.clientWidth < 520 ? 16.8 : 15.2;
       userAdjustedView = false;
+      hemisphere.intensity = 1.2;
+      key.intensity = 3.25;
+      fill.intensity = 4.2;
+      warm.intensity = 4.8;
+      rim.intensity = 2.8;
     } else {
       target.set(
         focusPlace?.position.x || 0,
@@ -1139,6 +1230,11 @@ export async function initLifeMap(container) {
         ? (container.clientWidth < 520 ? 13.2 : 12.2)
         : (container.clientWidth < 520 ? 20.4 : 19.2);
       userAdjustedView = Boolean(focusPlace);
+      hemisphere.intensity = 2.25;
+      key.intensity = 2.8;
+      fill.intensity = 9.5;
+      warm.intensity = 6.8;
+      rim.intensity = 1.2;
     }
     updateCamera();
   }
