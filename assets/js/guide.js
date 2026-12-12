@@ -2,7 +2,7 @@ const defaultConfig = {
   name: "阿衡",
   greeting: "你好，我是阿衡，你的 3D 生活导游。欢迎来到我的空间。",
   intro: [
-    "你好，我是阿衡，你的 3D 生活导游。",
+    "你好，我是阿衡，你的 3D 生活导游。欢迎来到我的空间。",
     "欢迎来到我的空间。这里收藏足球、吉他、阅读，以及书房、琴房、球场和家里的日常。",
   ],
   sections: {},
@@ -54,7 +54,7 @@ export async function initGuideGuide() {
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-22")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-23")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
