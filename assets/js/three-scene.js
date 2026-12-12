@@ -703,14 +703,14 @@ function findPlaceId(object) {
 function createWalker() {
   const group = new THREE.Group();
   group.position.set(0, 0.04, 0.2);
-  group.scale.setScalar(0.78);
+  group.scale.setScalar(0.84);
 
   const shadow = new THREE.Mesh(
-    new THREE.CircleGeometry(0.32, 24),
+    new THREE.CircleGeometry(0.36, 28),
     new THREE.MeshBasicMaterial({
       color: 0x284038,
       transparent: true,
-      opacity: 0.16,
+      opacity: 0.2,
       depthWrite: false,
     }),
   );
@@ -718,32 +718,166 @@ function createWalker() {
   shadow.position.y = 0.012;
   group.add(shadow);
 
-  const body = mesh(new THREE.CapsuleGeometry(0.25, 0.42, 7, 18), COLORS.blue);
-  body.position.y = 0.86;
-  body.scale.set(1.05, 1, 0.8);
-  group.add(body);
+  const skin = 0xd89a72;
+  const skinLight = 0xe4aa82;
+  const hairColor = 0x17191c;
+  const shirtColor = 0x173d5b;
 
-  const shirt = box(group, [0.22, 0.34, 0.04], [0, 0.86, 0.22], COLORS.cream);
-  shirt.material.roughness = 0.82;
+  const torso = mesh(new THREE.CapsuleGeometry(0.235, 0.45, 8, 20), shirtColor);
+  torso.position.y = 0.94;
+  torso.scale.set(1.24, 1, 0.84);
+  group.add(torso);
+
+  const lowerTorso = mesh(new THREE.SphereGeometry(0.2, 20, 14), shirtColor);
+  lowerTorso.position.set(0, 0.74, 0.015);
+  lowerTorso.scale.set(1.16, 0.56, 0.86);
+  group.add(lowerTorso);
+
+  for (const side of [-1, 1]) {
+    const shoulder = mesh(new THREE.SphereGeometry(0.105, 18, 12), shirtColor);
+    shoulder.position.set(side * 0.29, 1.1, 0);
+    shoulder.scale.set(1, 0.86, 0.86);
+    group.add(shoulder);
+  }
+
+  const waist = mesh(new THREE.CapsuleGeometry(0.18, 0.16, 6, 16), 0x24394b);
+  waist.position.y = 0.61;
+  waist.scale.set(1.02, 1, 0.74);
+  group.add(waist);
+
+  for (const side of [-1, 1]) {
+    const collar = box(group, [0.13, 0.04, 0.035], [side * 0.075, 1.16, 0.19], COLORS.cream);
+    collar.rotation.z = side * -0.34;
+  }
+  box(group, [0.035, 0.28, 0.03], [0, 0.94, 0.208], 0x315d7b);
+  box(group, [0.09, 0.035, 0.035], [-0.16, 1.07, 0.205], COLORS.coral);
+  box(group, [0.09, 0.035, 0.035], [0.16, 1.07, 0.205], 0x5a88c7);
+
+  cylinder(group, 0.085, 0.16, [0, 1.27, 0], skin, 16);
 
   const headGroup = new THREE.Group();
-  headGroup.position.y = 1.38;
+  headGroup.position.y = 1.46;
   group.add(headGroup);
-  const head = mesh(new THREE.SphereGeometry(0.24, 22, 18), 0xe0a27c);
-  head.scale.set(1.02, 1.08, 0.95);
+  const head = mesh(new THREE.SphereGeometry(0.25, 28, 22), skin);
+  head.scale.set(0.99, 1.1, 0.94);
   headGroup.add(head);
-  const hair = mesh(
-    new THREE.SphereGeometry(0.25, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.5),
-    0x26211e,
+  const chin = mesh(new THREE.SphereGeometry(0.11, 18, 12), skin);
+  chin.position.set(0, -0.17, 0.18);
+  chin.scale.set(1.08, 0.58, 0.68);
+  headGroup.add(chin);
+  for (const side of [-1, 1]) {
+    const cheek = mesh(new THREE.SphereGeometry(0.1, 18, 12), skin);
+    cheek.position.set(side * 0.105, -0.045, 0.19);
+    cheek.scale.set(0.92, 0.72, 0.44);
+    headGroup.add(cheek);
+  }
+
+  for (const side of [-1, 1]) {
+    const ear = mesh(new THREE.SphereGeometry(0.055, 14, 10), skinLight);
+    ear.scale.set(0.55, 1, 0.6);
+    ear.position.set(side * 0.24, 0, 0);
+    headGroup.add(ear);
+  }
+
+  const hairCap = mesh(
+    new THREE.SphereGeometry(0.258, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.43),
+    hairColor,
+    { roughness: 0.9 },
   );
-  hair.position.y = 0.035;
-  headGroup.add(hair);
-  const glasses = new THREE.Mesh(
-    new THREE.BoxGeometry(0.31, 0.055, 0.025),
-    new THREE.MeshBasicMaterial({ color: 0x3c3933 }),
+  hairCap.position.set(0, 0.025, -0.01);
+  hairCap.scale.set(1.02, 1.04, 0.98);
+  headGroup.add(hairCap);
+  const hairPieces = [
+    [-0.17, 0.17, 0.06, 0.115, 0.1, 0.09, -0.12],
+    [-0.08, 0.225, 0.075, 0.13, 0.105, 0.1, -0.04],
+    [0.04, 0.235, 0.08, 0.13, 0.11, 0.1, 0.03],
+    [0.16, 0.19, 0.06, 0.12, 0.1, 0.09, 0.11],
+    [-0.2, 0.08, 0.02, 0.085, 0.12, 0.08, -0.2],
+    [0.2, 0.08, 0.02, 0.085, 0.12, 0.08, 0.2],
+    [-0.1, 0.15, -0.17, 0.14, 0.13, 0.11, -0.1],
+    [0.1, 0.16, -0.17, 0.14, 0.13, 0.11, 0.1],
+  ];
+  for (const [x, y, z, sx, sy, sz, rotation] of hairPieces) {
+    const tuft = mesh(new THREE.SphereGeometry(1, 14, 10), hairColor, {
+      roughness: 0.96,
+    });
+    tuft.scale.set(sx, sy, sz);
+    tuft.position.set(x, y, z);
+    tuft.rotation.z = rotation;
+    headGroup.add(tuft);
+  }
+  for (const side of [-1, 1]) {
+    const sideburn = box(
+      headGroup,
+      [0.035, 0.16, 0.045],
+      [side * 0.215, -0.015, 0.04],
+      hairColor,
+    );
+    sideburn.rotation.z = side * 0.08;
+  }
+
+  for (const side of [-1, 1]) {
+    const eyeWhite = mesh(new THREE.SphereGeometry(0.026, 12, 8), 0xf6f2e8);
+    eyeWhite.scale.set(1.1, 0.72, 0.55);
+    eyeWhite.position.set(side * 0.078, 0.035, 0.232);
+    headGroup.add(eyeWhite);
+    const pupil = mesh(new THREE.SphereGeometry(0.012, 10, 8), 0x191716);
+    pupil.position.set(side * 0.078, 0.035, 0.25);
+    headGroup.add(pupil);
+    const brow = box(
+      headGroup,
+      [0.082, 0.014, 0.012],
+      [side * 0.08, 0.112, 0.233],
+      0x242124,
+    );
+    brow.rotation.z = side * -0.08;
+  }
+
+  const nose = mesh(new THREE.SphereGeometry(0.028, 12, 8), skinLight);
+  nose.scale.set(0.72, 1.1, 0.95);
+  nose.position.set(0, -0.018, 0.248);
+  headGroup.add(nose);
+  const smile = new THREE.Mesh(
+    new THREE.TorusGeometry(0.052, 0.006, 6, 20, Math.PI),
+    new THREE.MeshBasicMaterial({ color: 0x7b493d }),
   );
-  glasses.position.set(0, 0.02, 0.225);
-  headGroup.add(glasses);
+  smile.position.set(0, -0.085, 0.239);
+  smile.rotation.z = Math.PI;
+  headGroup.add(smile);
+
+  const glassesMaterial = new THREE.MeshBasicMaterial({ color: 0x2e3034 });
+  for (const side of [-1, 1]) {
+    const lens = new THREE.Mesh(
+      new THREE.BoxGeometry(0.125, 0.075, 0.008),
+      new THREE.MeshBasicMaterial({
+        color: 0x9edbe8,
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+      }),
+    );
+    lens.position.set(side * 0.078, 0.032, 0.258);
+    headGroup.add(lens);
+    for (const y of [-0.043, 0.043]) {
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.01, 0.012), glassesMaterial);
+      bar.position.set(side * 0.078, 0.032 + y, 0.263);
+      headGroup.add(bar);
+    }
+    for (const x of [-0.066, 0.066]) {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.086, 0.012), glassesMaterial);
+      post.position.set(side * 0.078 + x, 0.032, 0.263);
+      headGroup.add(post);
+    }
+  }
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.01, 0.012), glassesMaterial);
+  bridge.position.set(0, 0.035, 0.265);
+  headGroup.add(bridge);
+  for (const side of [-1, 1]) {
+    const temple = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.01, 0.01), glassesMaterial);
+    temple.position.set(side * 0.17, 0.04, 0.215);
+    temple.rotation.y = side * 0.42;
+    headGroup.add(temple);
+  }
 
   const leftArm = new THREE.Group();
   const rightArm = new THREE.Group();
@@ -751,13 +885,37 @@ function createWalker() {
     [-1, leftArm],
     [1, rightArm],
   ]) {
-    const sleeve = mesh(new THREE.CapsuleGeometry(0.075, 0.32, 5, 12), COLORS.navy);
-    sleeve.position.y = -0.2;
+    const sleeve = mesh(new THREE.CapsuleGeometry(0.085, 0.18, 5, 12), shirtColor);
+    sleeve.position.y = -0.11;
     arm.add(sleeve);
-    const hand = mesh(new THREE.SphereGeometry(0.08, 14, 10), 0xe0a27c);
-    hand.position.y = -0.43;
+    const forearm = mesh(new THREE.CapsuleGeometry(0.065, 0.2, 5, 12), skin);
+    forearm.position.y = -0.31;
+    arm.add(forearm);
+    const hand = mesh(new THREE.SphereGeometry(0.072, 14, 10), skinLight);
+    hand.scale.set(0.88, 1.08, 0.78);
+    hand.position.y = -0.45;
     arm.add(hand);
-    arm.position.set(side * 0.3, 0.98, 0);
+    for (let finger = 0; finger < 4; finger += 1) {
+      const digit = mesh(
+        new THREE.CapsuleGeometry(0.009, 0.038, 3, 8),
+        skinLight,
+      );
+      digit.position.set((finger - 1.5) * 0.018, -0.512, 0.018);
+      digit.rotation.x = -0.16;
+      arm.add(digit);
+    }
+    const thumb = mesh(new THREE.CapsuleGeometry(0.012, 0.03, 3, 8), skinLight);
+    thumb.position.set(side * -0.058, -0.475, 0.03);
+    thumb.rotation.z = side * 0.55;
+    arm.add(thumb);
+    if (side === -1) {
+      box(arm, [0.085, 0.035, 0.075], [0, -0.405, 0], 0x28333e);
+      const watchFace = mesh(new THREE.CylinderGeometry(0.026, 0.026, 0.012, 16), 0xd8e2e3);
+      watchFace.rotation.x = Math.PI / 2;
+      watchFace.position.set(0, -0.405, 0.044);
+      arm.add(watchFace);
+    }
+    arm.position.set(side * 0.3, 1.11, 0);
     arm.rotation.z = side * 0.08;
     arm.userData.base = arm.rotation.z;
     group.add(arm);
@@ -769,16 +927,17 @@ function createWalker() {
     [-1, leftLeg],
     [1, rightLeg],
   ]) {
-    const trouser = mesh(new THREE.CapsuleGeometry(0.095, 0.32, 5, 12), COLORS.navy);
+    const trouser = mesh(new THREE.CapsuleGeometry(0.1, 0.34, 6, 14), 0x263c4e);
     trouser.position.y = -0.2;
     leg.add(trouser);
-    const shoe = box(leg, [0.15, 0.09, 0.23], [0, -0.44, 0.055], 0x37271f);
+    const shoe = box(leg, [0.16, 0.09, 0.25], [0, -0.45, 0.06], 0x20252b);
     shoe.rotation.x = 0.04;
+    box(leg, [0.17, 0.025, 0.26], [0, -0.5, 0.065], 0xe7e2d7);
     leg.position.set(side * 0.12, 0.52, 0);
     group.add(leg);
   }
 
-  return { group, headGroup, leftArm, rightArm, leftLeg, rightLeg };
+  return { group, headGroup, torso, leftArm, rightArm, leftLeg, rightLeg };
 }
 
 const PLANET_POINTS = {
@@ -1041,10 +1200,11 @@ const PLACE_ZONES = {
   mountains: "nature",
 };
 
-export async function initLifeMap(container) {
+export async function initLifeMap(container, options = {}) {
   if (!container || !window.WebGLRenderingContext) return;
   const root = container.closest("[data-life-map]");
   if (!root) return;
+  const getStore = typeof options.getStore === "function" ? options.getStore : () => null;
 
   let places;
   try {
@@ -1129,6 +1289,8 @@ export async function initLifeMap(container) {
   const cardSubtitle = root.querySelector("[data-map-place-subtitle]");
   const cardDescription = root.querySelector("[data-map-place-description]");
   const cardLink = root.querySelector("[data-map-place-link]");
+  const collectionsRoot = root.querySelector("[data-map-place-collections]");
+  let collectionsRequest = 0;
 
   const labelEntries = places.map((place, index) => {
     const button = document.createElement("button");
@@ -1158,6 +1320,92 @@ export async function initLifeMap(container) {
   });
 
   let selectedId = null;
+
+  function createCollectionGroup(label, items) {
+    const section = document.createElement("section");
+    section.className = "map-collection";
+    const heading = document.createElement("h3");
+    heading.textContent = label;
+    section.append(heading);
+    const list = document.createElement("div");
+    list.className = "map-collection__list";
+    for (const item of items) {
+      const article = document.createElement("article");
+      article.className = "map-collection__item";
+      const title = document.createElement("strong");
+      title.textContent = item.title;
+      article.append(title);
+      if (item.subtitle) {
+        const subtitle = document.createElement("span");
+        subtitle.textContent = item.subtitle;
+        article.append(subtitle);
+      }
+      if (item.description) {
+        const description = document.createElement("p");
+        description.textContent = item.description;
+        article.append(description);
+      }
+      if (item.link_url && /^https?:\/\//i.test(item.link_url)) {
+        const link = document.createElement("a");
+        link.href = item.link_url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.textContent = "打开链接";
+        article.append(link);
+      }
+      list.append(article);
+    }
+    section.append(list);
+    return section;
+  }
+
+  async function renderPlaceCollections(place) {
+    if (!collectionsRoot) return;
+    const request = ++collectionsRequest;
+    if (!["study", "music"].includes(place.id)) {
+      collectionsRoot.hidden = true;
+      collectionsRoot.replaceChildren();
+      return;
+    }
+    collectionsRoot.hidden = false;
+    const loading = document.createElement("p");
+    loading.className = "map-collection__state";
+    loading.textContent = "正在整理这个房间的内容…";
+    collectionsRoot.replaceChildren(loading);
+    try {
+      const store = getStore();
+      const items = store?.getPlaceItems
+        ? await store.getPlaceItems(place.id)
+        : [];
+      if (request !== collectionsRequest || selectedId !== place.id) return;
+      if (!items.length) {
+        const empty = document.createElement("p");
+        empty.className = "map-collection__state";
+        empty.textContent = "这个房间还没有公开内容。";
+        collectionsRoot.replaceChildren(empty);
+        return;
+      }
+      const groups = new Map();
+      for (const item of items) {
+        if (!groups.has(item.kind)) groups.set(item.kind, []);
+        groups.get(item.kind).push(item);
+      }
+      const labels = { book: "书架", song: "歌单", note: "手记" };
+      const fragments = [];
+      for (const [kind, groupItems] of groups) {
+        fragments.push(createCollectionGroup(labels[kind] || "内容", groupItems));
+      }
+      collectionsRoot.replaceChildren(...fragments);
+    } catch (error) {
+      if (request !== collectionsRequest) return;
+      const failed = document.createElement("p");
+      failed.className = "map-collection__state";
+      failed.textContent = "内容暂时无法读取，请稍后重试。";
+      collectionsRoot.replaceChildren(failed);
+      console.warn("地点内容读取失败", error);
+    }
+  }
+
   function selectPlace(place, index) {
     if (viewMode === "planet") {
       setViewMode("local", place);
@@ -1173,6 +1421,7 @@ export async function initLifeMap(container) {
     selectionRing.position.set(place.position.x, 0.16, place.position.z);
     selectionRing.visible = true;
     setWalkerDestination(place);
+    renderPlaceCollections(place);
     labelEntries.forEach((entry) => {
       entry.button.classList.toggle("is-active", entry.place.id === place.id);
     });
@@ -1185,6 +1434,11 @@ export async function initLifeMap(container) {
     card.classList.remove("is-visible");
     selectionRing.visible = false;
     selectedId = null;
+    collectionsRequest += 1;
+    if (collectionsRoot) {
+      collectionsRoot.hidden = true;
+      collectionsRoot.replaceChildren();
+    }
     labelEntries.forEach((entry) => entry.button.classList.remove("is-active"));
   });
 
@@ -1281,6 +1535,7 @@ export async function initLifeMap(container) {
     walker.group.position.y =
       0.04 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.035 : Math.sin(elapsed * 1.4) * 0.01);
     walker.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.12;
+    walker.torso.scale.y = 1 + Math.sin(elapsed * 1.5) * 0.012;
   }
 
   function resize() {

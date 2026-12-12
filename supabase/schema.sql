@@ -26,20 +26,68 @@ create table if not exists public.community_messages (
   created_at timestamptz not null default now()
 );
 
+create schema if not exists private;
+
+create table if not exists private.site_admins (
+  email text primary key,
+  created_at timestamptz not null default now()
+);
+
+revoke all on schema private from public, anon, authenticated;
+revoke all on all tables in schema private from public, anon, authenticated;
+
+create or replace function public.is_site_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = private, auth, public
+as $$
+  select exists (
+    select 1
+    from private.site_admins
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+revoke all on function public.is_site_admin() from public, anon;
+grant execute on function public.is_site_admin() to authenticated;
+
+create table if not exists public.place_items (
+  id uuid primary key default gen_random_uuid(),
+  place_id text not null check (char_length(place_id) between 1 and 40),
+  kind text not null default 'note' check (char_length(kind) between 1 and 30),
+  title text not null check (char_length(title) between 1 and 120),
+  subtitle text not null default '' check (char_length(subtitle) <= 160),
+  description text not null default '' check (char_length(description) <= 1000),
+  link_url text,
+  sort_order integer not null default 0,
+  is_published boolean not null default true,
+  created_by uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
 create index if not exists life_posts_created_at_idx
   on public.life_posts (created_at desc);
 
 create index if not exists community_messages_created_at_idx
   on public.community_messages (created_at desc);
 
+create index if not exists place_items_place_order_idx
+  on public.place_items (place_id, sort_order, created_at desc);
+
 alter table public.life_posts enable row level security;
 alter table public.community_messages enable row level security;
+alter table public.place_items enable row level security;
 
 revoke select on public.life_posts from anon;
 grant select on public.life_posts to authenticated;
 grant insert, update, delete on public.life_posts to authenticated;
 grant select on public.community_messages to anon, authenticated;
 grant insert, update, delete on public.community_messages to authenticated;
+grant select on public.place_items to anon, authenticated;
+grant insert, update, delete on public.place_items to authenticated;
 
 drop policy if exists "Public can read life posts" on public.life_posts;
 drop policy if exists "Signed-in users can read life posts" on public.life_posts;
@@ -91,6 +139,37 @@ create policy "Users can delete their own community messages"
   on public.community_messages for delete
   to authenticated
   using (auth.uid() = user_id);
+
+drop policy if exists "Public can read published place items" on public.place_items;
+create policy "Public can read published place items"
+  on public.place_items for select
+  to anon, authenticated
+  using (is_published);
+
+drop policy if exists "Site admins can read all place items" on public.place_items;
+create policy "Site admins can read all place items"
+  on public.place_items for select
+  to authenticated
+  using (public.is_site_admin());
+
+drop policy if exists "Site admins can create place items" on public.place_items;
+create policy "Site admins can create place items"
+  on public.place_items for insert
+  to authenticated
+  with check (public.is_site_admin());
+
+drop policy if exists "Site admins can update place items" on public.place_items;
+create policy "Site admins can update place items"
+  on public.place_items for update
+  to authenticated
+  using (public.is_site_admin())
+  with check (public.is_site_admin());
+
+drop policy if exists "Site admins can delete place items" on public.place_items;
+create policy "Site admins can delete place items"
+  on public.place_items for delete
+  to authenticated
+  using (public.is_site_admin());
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values (

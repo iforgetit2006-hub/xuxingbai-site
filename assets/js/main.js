@@ -675,7 +675,9 @@ async function init() {
   setupDialogs();
   setupForms();
   setupReveals();
-  initLifeMap(document.querySelector("[data-map-canvas]")).catch((error) => {
+  initLifeMap(document.querySelector("[data-map-canvas]"), {
+    getStore: () => state.store,
+  }).catch((error) => {
     console.warn("3D 生活地图初始化失败。", error);
   });
   initGuideGuide().catch((error) => {

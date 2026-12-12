@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff8dc">
+    <title>内容工作室 · Xuxingbai</title>
+    <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./assets/css/studio.css">
+  </head>
+  <body>
+    <header class="studio-header">
+      <a class="studio-brand" href="./">
+        <span class="studio-brand__mark" aria-hidden="true"></span>
+        XUXINGBAI / STUDIO
+      </a>
+      <a class="studio-back" href="./">返回网站</a>
+    </header>
+
+    <main class="studio-shell">
+      <section class="studio-intro">
+        <p class="studio-kicker">PRIVATE CONTENT STUDIO</p>
+        <h1>把喜欢的书<br>和音乐放进房间。</h1>
+        <p>
+          本人登录后才能编辑。访客只能在网站中查看已经公开的内容。
+        </p>
+        <div class="studio-module-list">
+          <span>书房 · 书架</span>
+          <span>琴房 · 歌单</span>
+          <span>后续可扩展球场、电影院</span>
+        </div>
+      </section>
+
+      <section class="studio-auth" data-studio-auth>
+        <p class="studio-kicker">OWNER LOGIN</p>
+        <h2>登录内容工作室</h2>
+        <p>使用本人的邮箱接收一次性登录链接。</p>
+        <form data-studio-login>
+          <label>
+            <span>邮箱</span>
+            <input type="email" name="email" autocomplete="email" required placeholder="your@email.com">
+          </label>
+          <button class="studio-button studio-button--primary" type="submit">发送登录链接</button>
+        </form>
+        <p class="studio-message" data-studio-auth-message aria-live="polite"></p>
+      </section>
+
+      <section class="studio-workspace" data-studio-workspace hidden>
+        <div class="studio-account">
+          <div>
+            <span>当前账号</span>
+            <strong data-studio-user></strong>
+          </div>
+          <button class="studio-button" type="button" data-studio-logout>退出登录</button>
+        </div>
+
+        <div class="studio-grid">
+          <section class="studio-editor">
+            <div class="studio-section-head">
+              <div>
+                <p class="studio-kicker">CONTENT EDITOR</p>
+                <h2 data-editor-title>添加内容</h2>
+              </div>
+              <button class="studio-text-button" type="button" data-editor-cancel hidden>取消编辑</button>
+            </div>
+
+            <form class="studio-form" data-item-form>
+              <label>
+                <span>所属模块</span>
+                <select name="placeId">
+                  <option value="study">书房 · 书架</option>
+                  <option value="music">琴房 · 歌单</option>
+                </select>
+              </label>
+              <label>
+                <span data-field-title-label>书名</span>
+                <input type="text" name="title" maxlength="120" required>
+              </label>
+              <label>
+                <span data-field-subtitle-label>作者</span>
+                <input type="text" name="subtitle" maxlength="160">
+              </label>
+              <label>
+                <span>推荐说明</span>
+                <textarea name="description" maxlength="1000" rows="3"></textarea>
+              </label>
+              <label>
+                <span>外部链接（可选）</span>
+                <input type="url" name="linkUrl" placeholder="https://...">
+              </label>
+              <div class="studio-form__row">
+                <label>
+                  <span>排序值</span>
+                  <input type="number" name="sortOrder" value="0" step="1">
+                </label>
+                <label class="studio-check">
+                  <input type="checkbox" name="isPublished" checked>
+                  <span>在网站中公开显示</span>
+                </label>
+              </div>
+              <button class="studio-button studio-button--primary" type="submit" data-item-submit>
+                添加到网站
+              </button>
+              <p class="studio-message" data-studio-form-message aria-live="polite"></p>
+            </form>
+          </section>
+
+          <section class="studio-library">
+            <div class="studio-section-head">
+              <div>
+                <p class="studio-kicker">PUBLISHED CONTENT</p>
+                <h2 data-library-title>书房 · 书架</h2>
+              </div>
+              <button class="studio-text-button" type="button" data-studio-refresh>刷新</button>
+            </div>
+            <div class="studio-items" data-studio-items aria-live="polite"></div>
+          </section>
+        </div>
+      </section>
+
+      <section class="studio-denied" data-studio-denied hidden>
+        <h2>当前账号没有管理权限</h2>
+        <p>这个工作室只允许网站本人账号使用。</p>
+        <button class="studio-button" type="button" data-studio-logout>更换账号</button>
+      </section>
+    </main>
+
+    <script src="./vendor/supabase.js"></script>
+    <script type="module" src="./assets/js/studio.js"></script>
+  </body>
+</html>

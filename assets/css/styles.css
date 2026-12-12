@@ -902,7 +902,9 @@ body.map-tour-open .ambient-grid {
   bottom: 1rem;
   z-index: 4;
   width: min(19rem, calc(100% - 6rem));
+  max-height: min(33rem, calc(100% - 2rem));
   padding: 1.25rem;
+  overflow-y: auto;
   background: rgba(255, 255, 255, 0.97);
   border: 1px solid rgba(23, 52, 81, 0.13);
   border-radius: 1.2rem;
@@ -946,6 +948,72 @@ body.map-tour-open .ambient-grid {
 
 .life-map__card .text-link {
   font-size: 0.7rem;
+}
+
+.life-map__collections {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1rem 0;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
+}
+
+.map-collection h3 {
+  margin: 0 0 0.55rem;
+  color: #168baf;
+  font-size: 0.63rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.map-collection__list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.map-collection__item {
+  padding: 0.68rem 0.72rem;
+  background: rgba(226, 249, 255, 0.62);
+  border: 1px solid rgba(23, 52, 81, 0.08);
+  border-radius: 0.75rem;
+}
+
+.map-collection__item strong,
+.map-collection__item span {
+  display: block;
+}
+
+.map-collection__item strong {
+  font-size: 0.78rem;
+}
+
+.map-collection__item span {
+  margin-top: 0.16rem;
+  color: #168baf;
+  font-size: 0.64rem;
+}
+
+.map-collection__item p {
+  margin: 0.42rem 0 0;
+  color: var(--paper-muted);
+  font-size: 0.68rem;
+  line-height: 1.55;
+}
+
+.map-collection__item a {
+  display: inline-block;
+  margin-top: 0.42rem;
+  color: #1483aa;
+  font-size: 0.64rem;
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+
+.map-collection__state {
+  margin: 0;
+  color: var(--paper-muted);
+  font-size: 0.68rem;
 }
 
 .life-map__card-close {
@@ -1799,6 +1867,11 @@ body.map-tour-open .ambient-grid {
 
 .site-footer a {
   color: var(--paper-muted);
+}
+
+.site-footer__links {
+  display: inline-flex;
+  gap: 1rem;
 }
 
 .site-guide {

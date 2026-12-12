@@ -138,6 +138,26 @@ function createLocalStore() {
       return readLocal(LOCAL_MESSAGES_KEY);
     },
 
+    async getPlaceItems() {
+      return [];
+    },
+
+    async addPlaceItem() {
+      throw new Error("请先连接 Supabase 后再使用内容工作室。");
+    },
+
+    async updatePlaceItem() {
+      throw new Error("请先连接 Supabase 后再使用内容工作室。");
+    },
+
+    async deletePlaceItem() {
+      throw new Error("请先连接 Supabase 后再使用内容工作室。");
+    },
+
+    async isSiteAdmin() {
+      return false;
+    },
+
     async addMessage({ name, message }) {
       const item = {
         id: createId(),
@@ -167,6 +187,8 @@ function createLocalStore() {
     async signInWithEmail() {
       throw new Error("尚未配置 Supabase，无法发送登录链接。");
     },
+
+    async signOut() {},
   };
 }
 
@@ -174,6 +196,7 @@ function createSupabaseStore(config) {
   const client = window.supabase.createClient(config.url, config.anonKey);
   const postsTable = config.tables?.posts || "life_posts";
   const messagesTable = config.tables?.messages || "community_messages";
+  const placeItemsTable = config.tables?.placeItems || "place_items";
   const bucket = config.storageBucket || "life-media";
   const messageLimit = Number(config.messageLimit) || 50;
   const signedUrlTtl = 60 * 60;
@@ -305,6 +328,63 @@ function createSupabaseStore(config) {
       return (data || []).map(normalizeRemoteMessage);
     },
 
+    async getPlaceItems(placeId) {
+      let query = client
+        .from(placeItemsTable)
+        .select("*")
+        .eq("place_id", placeId)
+        .order("sort_order", { ascending: true })
+        .order("created_at", { ascending: false });
+      const admin = await this.isSiteAdmin();
+      if (!admin) query = query.eq("is_published", true);
+      const { data, error } = await query;
+      if (error) throw error;
+      return data || [];
+    },
+
+    async addPlaceItem(item) {
+      const user = await currentUser();
+      if (!user) throw new Error("请先通过邮箱登录。");
+      const { data, error } = await client
+        .from(placeItemsTable)
+        .insert({
+          ...item,
+          created_by: user.id,
+        })
+        .select("*")
+        .single();
+      if (error) throw error;
+      return data;
+    },
+
+    async updatePlaceItem(id, item) {
+      const { data, error } = await client
+        .from(placeItemsTable)
+        .update({
+          ...item,
+          updated_at: new Date().toISOString(),
+        })
+        .eq("id", id)
+        .select("*")
+        .single();
+      if (error) throw error;
+      return data;
+    },
+
+    async deletePlaceItem(id) {
+      const { error } = await client
+        .from(placeItemsTable)
+        .delete()
+        .eq("id", id);
+      if (error) throw error;
+    },
+
+    async isSiteAdmin() {
+      const { data, error } = await client.rpc("is_site_admin");
+      if (error) return false;
+      return data === true;
+    },
+
     async addMessage({ name, message }) {
       const user = await currentUser();
       if (!user) throw new Error("请先通过邮箱登录。");
@@ -357,6 +437,11 @@ function createSupabaseStore(config) {
             redirectUrl || `${location.origin}${location.pathname}#community`,
         },
       });
+      if (error) throw error;
+    },
+
+    async signOut() {
+      const { error } = await client.auth.signOut();
       if (error) throw error;
     },
   };
