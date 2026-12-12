@@ -1,4 +1,4 @@
-const CACHE_VERSION = "in-motion-app-v2026-12-12-30";
+const CACHE_VERSION = "in-motion-app-v2026-12-12-31";
 const SHARE_CACHE = "in-motion-share-v1";
 
 const APP_SHELL = [
@@ -134,19 +134,20 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy));
-          return response;
-        })
-        .catch(async () => {
-          return (
-            (await caches.match(request)) ||
-            (await caches.match("./index.html")) ||
-            Response.error()
-          );
-        }),
+      (async () => {
+        const cache = await caches.open(CACHE_VERSION);
+        const cached =
+          (await cache.match(request)) ||
+          (await cache.match("./index.html")) ||
+          (await cache.match("./"));
+        const network = fetch(request)
+          .then((response) => {
+            if (response.ok) cache.put(request, response.clone());
+            return response;
+          })
+          .catch(() => null);
+        return cached || (await network) || Response.error();
+      })(),
     );
     return;
   }

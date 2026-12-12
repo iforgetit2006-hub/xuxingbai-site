@@ -170,7 +170,7 @@ export async function initGuideGuide() {
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-30")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-31")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
