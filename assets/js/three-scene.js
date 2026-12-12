@@ -493,6 +493,7 @@ function addWildflowers(parent) {
   }
   flowers.instanceMatrix.needsUpdate = true;
   parent.add(flowers);
+  return clusters;
 }
 
 function markPlace(group, id) {
@@ -503,6 +504,8 @@ function markPlace(group, id) {
 }
 
 function addWorld(scene, places) {
+  const obstacles = [];
+  const addObstacle = (x, z, radius) => obstacles.push({ x, z, radius });
   const ground = mesh(new THREE.CylinderGeometry(8.8, 9.2, 0.34, 64), COLORS.ground, {
     roughness: 0.98,
     map: getSurfaceTexture(),
@@ -582,6 +585,9 @@ function addWorld(scene, places) {
   river.position.y = 0.01;
   scene.add(river);
   markPlace(river, "river");
+  for (const point of waterCurve.getPoints(32)) {
+    if (Math.abs(point.x - 0.8) > 0.72) addObstacle(point.x, point.z, 0.48);
+  }
   createBridge(scene);
 
   const mountains = [
@@ -597,6 +603,7 @@ function addWorld(scene, places) {
     mountain.position.set(x, 0, z);
     scene.add(mountain);
     markPlace(mountain, "mountains");
+    addObstacle(x, z, 0.92 * scale);
   });
 
   const placeBuilders = {
@@ -616,6 +623,21 @@ function addWorld(scene, places) {
     group.position.set(place.position.x, 0.03, place.position.z);
     scene.add(group);
     markPlace(group, place.id);
+    const obstacleRadii = {
+      home: 0.72,
+      company: 0.76,
+      football: 1.24,
+      mall: 0.82,
+      cinema: 0.86,
+      music: 0.72,
+      study: 0.72,
+      solitude: 0.72,
+    };
+    addObstacle(
+      place.position.x,
+      place.position.z,
+      obstacleRadii[place.id] || 0.65,
+    );
   }
 
   createPath(
@@ -674,9 +696,12 @@ function addWorld(scene, places) {
     tree.position.set(x, 0, z);
     tree.scale.setScalar(scale);
     scene.add(tree);
+    addObstacle(x, z, 0.34 * scale);
   });
 
-  addWildflowers(scene);
+  for (const [x, z] of addWildflowers(scene)) {
+    addObstacle(x, z, 0.22);
+  }
   [
     [-5.9, 1.8],
     [-3.6, 1.9],
@@ -685,10 +710,14 @@ function addWorld(scene, places) {
     [4.0, 0.0],
     [5.8, 0.65],
     [1.55, 3.55],
-  ].forEach(([x, z]) => createLamp(scene, x, z, 0.85));
+  ].forEach(([x, z]) => {
+    createLamp(scene, x, z, 0.85);
+    addObstacle(x, z, 0.11);
+  });
 
   createCloud(scene, -5.7, 5.7, -6.4, 1.15);
   createCloud(scene, 4.8, 6.4, -7.0, 0.9);
+  return obstacles;
 }
 
 function findPlaceId(object) {
@@ -698,6 +727,176 @@ function findPlaceId(object) {
     current = current.parent;
   }
   return null;
+}
+
+const WALKER_RADIUS = 0.24;
+const NAV_BOUNDS = {
+  minX: -8.1,
+  maxX: 8.1,
+  minZ: -5.55,
+  maxZ: 5.55,
+  cell: 0.36,
+};
+
+function isWalkBlocked(x, z, obstacles, padding = WALKER_RADIUS) {
+  const nx = x / 8.55;
+  const nz = z / 6.05;
+  if (nx * nx + nz * nz > 1) return true;
+  return obstacles.some((obstacle) => {
+    const dx = x - obstacle.x;
+    const dz = z - obstacle.z;
+    const radius = obstacle.radius + padding;
+    return dx * dx + dz * dz < radius * radius;
+  });
+}
+
+function lineOfSightClear(start, end, obstacles) {
+  const distance = Math.hypot(end.x - start.x, end.z - start.z);
+  const steps = Math.max(1, Math.ceil(distance / 0.18));
+  for (let step = 1; step <= steps; step += 1) {
+    const amount = step / steps;
+    const x = start.x + (end.x - start.x) * amount;
+    const z = start.z + (end.z - start.z) * amount;
+    if (isWalkBlocked(x, z, obstacles)) return false;
+  }
+  return true;
+}
+
+function planWalkPath(start, goal, obstacles) {
+  const { minX, minZ, cell } = NAV_BOUNDS;
+  const columns = Math.floor((NAV_BOUNDS.maxX - minX) / cell) + 1;
+  const rows = Math.floor((NAV_BOUNDS.maxZ - minZ) / cell) + 1;
+  const total = columns * rows;
+  const indexOf = (column, row) => row * columns + column;
+  const toWorld = (index) => ({
+    x: minX + (index % columns) * cell,
+    z: minZ + Math.floor(index / columns) * cell,
+  });
+  const toGrid = (x, z) => ({
+    column: Math.max(0, Math.min(columns - 1, Math.round((x - minX) / cell))),
+    row: Math.max(0, Math.min(rows - 1, Math.round((z - minZ) / cell))),
+  });
+  const blocked = new Uint8Array(total);
+  for (let index = 0; index < total; index += 1) {
+    const point = toWorld(index);
+    blocked[index] = isWalkBlocked(point.x, point.z, obstacles) ? 1 : 0;
+  }
+  const nearestOpen = (x, z) => {
+    const origin = toGrid(x, z);
+    let best = -1;
+    let bestDistance = Infinity;
+    for (let radius = 0; radius <= 12; radius += 1) {
+      for (let row = origin.row - radius; row <= origin.row + radius; row += 1) {
+        for (let column = origin.column - radius; column <= origin.column + radius; column += 1) {
+          if (column < 0 || row < 0 || column >= columns || row >= rows) continue;
+          const index = indexOf(column, row);
+          if (blocked[index]) continue;
+          const point = toWorld(index);
+          const distance = (point.x - x) ** 2 + (point.z - z) ** 2;
+          if (distance < bestDistance) {
+            bestDistance = distance;
+            best = index;
+          }
+        }
+      }
+      if (best >= 0) return best;
+    }
+    return -1;
+  };
+
+  const startIndex = nearestOpen(start.x, start.z);
+  const goalIndex = nearestOpen(goal.x, goal.z);
+  if (startIndex < 0 || goalIndex < 0) return [];
+
+  const scores = new Float32Array(total);
+  scores.fill(Infinity);
+  const estimates = new Float32Array(total);
+  estimates.fill(Infinity);
+  const previous = new Int32Array(total);
+  previous.fill(-1);
+  const closed = new Uint8Array(total);
+  const open = [startIndex];
+  const inOpen = new Set(open);
+  const goalPoint = toWorld(goalIndex);
+  const heuristic = (index) => {
+    const point = toWorld(index);
+    return Math.hypot(point.x - goalPoint.x, point.z - goalPoint.z);
+  };
+  scores[startIndex] = 0;
+  estimates[startIndex] = heuristic(startIndex);
+  const directions = [
+    [-1, 0, 1],
+    [1, 0, 1],
+    [0, -1, 1],
+    [0, 1, 1],
+    [-1, -1, 1.414],
+    [1, -1, 1.414],
+    [-1, 1, 1.414],
+    [1, 1, 1.414],
+  ];
+
+  while (open.length) {
+    let bestPosition = 0;
+    for (let index = 1; index < open.length; index += 1) {
+      if (estimates[open[index]] < estimates[open[bestPosition]]) bestPosition = index;
+    }
+    const current = open.splice(bestPosition, 1)[0];
+    inOpen.delete(current);
+    if (current === goalIndex) break;
+    closed[current] = 1;
+    const column = current % columns;
+    const row = Math.floor(current / columns);
+    for (const [dx, dz, cost] of directions) {
+      const nextColumn = column + dx;
+      const nextRow = row + dz;
+      if (nextColumn < 0 || nextRow < 0 || nextColumn >= columns || nextRow >= rows) {
+        continue;
+      }
+      const next = indexOf(nextColumn, nextRow);
+      if (blocked[next] || closed[next]) continue;
+      if (dx && dz) {
+        if (
+          blocked[indexOf(column + dx, row)] ||
+          blocked[indexOf(column, row + dz)]
+        ) {
+          continue;
+        }
+      }
+      const candidate = scores[current] + cost;
+      if (candidate >= scores[next]) continue;
+      previous[next] = current;
+      scores[next] = candidate;
+      estimates[next] = candidate + heuristic(next);
+      if (!inOpen.has(next)) {
+        open.push(next);
+        inOpen.add(next);
+      }
+    }
+  }
+
+  const indices = [];
+  let cursor = goalIndex;
+  while (cursor >= 0) {
+    indices.unshift(cursor);
+    if (cursor === startIndex) break;
+    cursor = previous[cursor];
+  }
+  if (indices[0] !== startIndex) return [];
+  const points = indices.map(toWorld);
+  points[0] = start;
+  points[points.length - 1] = goal;
+
+  const simplified = [];
+  let anchor = 0;
+  while (anchor < points.length - 1) {
+    let next = points.length - 1;
+    while (next > anchor + 1 && !lineOfSightClear(points[anchor], points[next], obstacles)) {
+      next -= 1;
+    }
+    simplified.push(points[next]);
+    anchor = next;
+  }
+  return simplified;
 }
 
 function createWalker() {
@@ -1290,7 +1489,7 @@ export async function initLifeMap(container, options = {}) {
 
   const worldRoot = new THREE.Group();
   scene.add(worldRoot);
-  addWorld(worldRoot, places);
+  const obstacles = addWorld(worldRoot, places);
   const planet = createPlanet(places);
   scene.add(planet.group);
 
@@ -1598,11 +1797,15 @@ export async function initLifeMap(container, options = {}) {
 
   function setWalkerDestination(place) {
     const destination = place.walkPosition || place.position;
-    walkPath.length = 0;
-    walkPath.push(
-      new THREE.Vector3(0, 0.04, 0.8),
-      new THREE.Vector3(destination.x, 0.04, destination.z),
+    const route = planWalkPath(
+      { x: walker.group.position.x, z: walker.group.position.z },
+      { x: destination.x, z: destination.z },
+      obstacles,
     );
+    walkPath.length = 0;
+    for (const point of route) {
+      walkPath.push(new THREE.Vector3(point.x, 0.04, point.z));
+    }
     pointingUntil = performance.now() + 1250;
   }
 
@@ -1616,7 +1819,15 @@ export async function initLifeMap(container, options = {}) {
         walkPath.shift();
       } else {
         direction.normalize();
-        walker.group.position.addScaledVector(direction, delta * 1.8);
+        const step = delta * 1.8;
+        const nextX = walker.group.position.x + direction.x * step;
+        const nextZ = walker.group.position.z + direction.z * step;
+        if (isWalkBlocked(nextX, nextZ, obstacles)) {
+          walkPath.length = 0;
+        } else {
+          walker.group.position.x = nextX;
+          walker.group.position.z = nextZ;
+        }
         walker.group.rotation.y = Math.atan2(direction.x, direction.z);
       }
     }
