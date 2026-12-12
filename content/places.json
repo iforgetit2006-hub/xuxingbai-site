@@ -12,7 +12,7 @@
   {
     "id": "company",
     "name": "公司",
-    "subtitle": "外企与长期主义",
+    "subtitle": "协作与长期主义",
     "description": "专业、协作和持续解决问题的地方。工作不是全部，但它构成了生活的重要坐标。",
     "target": "#about",
     "position": { "x": 4.7, "z": -0.7 },
@@ -22,8 +22,8 @@
   {
     "id": "football",
     "name": "球场",
-    "subtitle": "四十岁仍然奔跑",
-    "description": "夜场、队友和一场认真的比赛。喜欢梅西，也喜欢足球带来的直接与纯粹。",
+    "subtitle": "一直认真奔跑",
+    "description": "夜场、队友和一场认真的比赛。喜欢足球带来的直接、配合与纯粹。",
     "target": "#works",
     "position": { "x": 0.2, "z": 4.35 },
     "walkPosition": { "x": 0.2, "z": 3.05 },
@@ -33,7 +33,7 @@
     "id": "mall",
     "name": "商场",
     "subtitle": "城市生活的公共客厅",
-    "description": "吃饭、散步、观察人群。陌生城市里的日常感，常常从这些普通空间开始。",
+    "description": "吃饭、散步、观察人群。生活里的日常感，常常从这些普通空间开始。",
     "target": "#life",
     "position": { "x": 5.65, "z": 2.05 },
     "walkPosition": { "x": 5.0, "z": 2.75 },

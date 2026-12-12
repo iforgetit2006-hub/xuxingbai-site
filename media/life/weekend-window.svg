@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
-  <title id="title">异地城市的周末窗边</title>
-  <desc id="desc">暖白公寓窗边放着咖啡、地图、书与吉他拨片，窗外是陌生城市。</desc>
+  <title id="title">周末的窗边</title>
+  <desc id="desc">暖白房间窗边放着咖啡、地图、书与吉他拨片，窗外是轻松的城市景色。</desc>
   <defs>
     <linearGradient id="room" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#e8e0cf"/>

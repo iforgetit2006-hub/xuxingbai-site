@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title desc">
   <title id="title">夜场足球</title>
-  <desc id="desc">绿色灯光球场、足球和四十号球衣，表现出四十岁仍热爱奔跑的夜场足球。</desc>
+  <desc id="desc">绿色灯光球场、足球和十号球衣，表现热爱奔跑的夜场足球。</desc>
   <defs>
     <linearGradient id="night" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0" stop-color="#152f35"/>
@@ -33,7 +33,7 @@
   <g filter="url(#shadow)">
     <path d="M475 293c63-76 184-99 257-24l-45 401c-53 61-137 66-197 11Z" fill="#f3efe0" opacity=".96"/>
     <path d="M501 306c57-52 150-66 205-15l-19 138-171 7Z" fill="#c9564d"/>
-    <text x="603" y="515" fill="#2b5145" font-family="Arial, sans-serif" font-size="170" font-weight="700" text-anchor="middle">40</text>
+    <text x="603" y="515" fill="#2b5145" font-family="Arial, sans-serif" font-size="170" font-weight="700" text-anchor="middle">10</text>
     <path d="M482 341c-96 54-124 133-112 224M723 338c88 65 117 152 102 238" fill="none" stroke="#f3efe0" stroke-width="28" stroke-linecap="round"/>
   </g>
   <g transform="translate(833 625)" filter="url(#shadow)">
