@@ -1722,18 +1722,21 @@ const PLANET_PRIMARY_PLACES = new Set([
   "company",
 ]);
 
+const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 export async function initLifeMap(container, options = {}) {
-  if (!container || !window.WebGLRenderingContext) return;
+  if (!container || !window.WebGLRenderingContext) return false;
   const root = container.closest("[data-life-map]");
-  if (!root) return;
+  if (!root) return false;
   const getStore = typeof options.getStore === "function" ? options.getStore : () => null;
+  let reduceMotion = reduceMotionQuery.matches;
 
   let places;
   try {
     const response = await fetch("./content/places.json", { cache: "no-store" });
     places = await response.json();
   } catch {
-    return;
+    return false;
   }
 
   let renderer;
@@ -1744,7 +1747,7 @@ export async function initLifeMap(container, options = {}) {
       powerPreference: "high-performance",
     });
   } catch {
-    return;
+    return false;
   }
 
   renderer.setPixelRatio(
@@ -2393,6 +2396,15 @@ export async function initLifeMap(container, options = {}) {
   function setWalkerDestination(place) {
     switchAvatarVariant(place.id === "football" ? "football" : "cartoon");
     const destination = place.walkPosition || place.position;
+    if (reduceMotion) {
+      const directionX = destination.x - walker.group.position.x;
+      const directionZ = destination.z - walker.group.position.z;
+      walker.group.position.set(destination.x, 0.04, destination.z);
+      walker.group.rotation.y = Math.atan2(directionX, directionZ);
+      walkPath.length = 0;
+      pointingUntil = performance.now() + 1250;
+      return;
+    }
     const route = planWalkPath(
       { x: walker.group.position.x, z: walker.group.position.z },
       { x: destination.x, z: destination.z },
@@ -2406,7 +2418,13 @@ export async function initLifeMap(container, options = {}) {
   }
 
   function updateWalker(delta, elapsed) {
-    const moving = walkPath.length > 0;
+    let moving = walkPath.length > 0;
+    if (moving && reduceMotion) {
+      const destination = walkPath[walkPath.length - 1];
+      walker.group.position.set(destination.x, 0.04, destination.z);
+      walkPath.length = 0;
+      moving = false;
+    }
     if (moving) {
       const target = walkPath[0];
       const direction = target.clone().sub(walker.group.position);
@@ -2428,6 +2446,41 @@ export async function initLifeMap(container, options = {}) {
       }
     }
 
+    const now = performance.now();
+    const talking = now < talkingUntil;
+    const greeting = now < greetingUntil;
+    if (reduceMotion) {
+      walker.leftLeg.rotation.x = 0;
+      walker.rightLeg.rotation.x = 0;
+      walker.leftArm.rotation.x = 0;
+      walker.rightArm.rotation.x = 0;
+      walker.leftArm.rotation.z = walker.leftArm.userData.base;
+      walker.rightArm.rotation.z = walker.rightArm.userData.base;
+      walker.group.position.y = 0.04;
+      walker.headGroup.rotation.set(0, 0, 0);
+      walker.torso.scale.y = 1;
+      for (const eye of walker.eyes) {
+        eye.white.scale.y = 0.72;
+        eye.pupil.scale.y = 1;
+      }
+      walker.mouth.scale.y = talking ? 1.22 : 1;
+      walker.mouth.position.y = -0.085;
+      walker.brows.forEach((brow) => {
+        brow.position.y = brow.userData.baseY;
+      });
+      if (walker.loadedAvatar) {
+        walker.loadedAvatar.rotation.set(0, 0, 0);
+        walker.loadedAvatar.position.y = walker.loadedAvatar.userData.baseY;
+      }
+      if (greeting) {
+        walker.rightArm.rotation.z = 1.12;
+      } else if (now < pointingUntil) {
+        walker.rightArm.rotation.x = -1.12;
+        walker.rightArm.rotation.z = 0.16;
+      }
+      return;
+    }
+
     walkPhase += moving ? delta * 9 : delta * 1.6;
     const swing = moving ? Math.sin(walkPhase) * 0.55 : Math.sin(walkPhase) * 0.04;
     walker.leftLeg.rotation.x = swing;
@@ -2440,7 +2493,6 @@ export async function initLifeMap(container, options = {}) {
       0.04 + (moving ? Math.abs(Math.sin(walkPhase)) * 0.035 : Math.sin(elapsed * 1.4) * 0.01);
     walker.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.12;
     walker.torso.scale.y = 1 + Math.sin(elapsed * 1.5) * 0.012;
-    const now = performance.now();
     if (walker.loadedAvatar) {
       walker.loadedAvatar.rotation.x =
         (moving ? Math.sin(walkPhase * 0.55) * 0.022 : 0) -
@@ -2459,12 +2511,10 @@ export async function initLifeMap(container, options = {}) {
       eye.white.scale.y = blinking ? 0.06 : 0.72;
       eye.pupil.scale.y = blinking ? 0.08 : 1;
     }
-    const talking = now < talkingUntil;
     walker.mouth.scale.y = talking
       ? 0.72 + Math.abs(Math.sin(now * 0.021)) * 0.9
       : 1;
     walker.mouth.position.y = -0.085 + (talking ? Math.sin(now * 0.018) * 0.005 : 0);
-    const greeting = now < greetingUntil;
     walker.brows.forEach((brow) => {
       brow.position.y = greeting ? brow.userData.baseY + 0.014 : brow.userData.baseY;
     });
@@ -2749,14 +2799,26 @@ export async function initLifeMap(container, options = {}) {
   let elapsed = 0;
   const clock = new THREE.Clock();
   const tourLookAhead = new THREE.Vector3();
+  const handleMotionPreference = (event) => {
+    reduceMotion = event.matches;
+    if (reduceMotion) {
+      walkPath.length = 0;
+      planet.group.position.y = planet.baseY;
+      if (walker.loadedAvatar) {
+        walker.loadedAvatar.rotation.set(0, 0, 0);
+      }
+    }
+  };
+  reduceMotionQuery.addEventListener?.("change", handleMotionPreference);
+
   function render() {
     frame = window.requestAnimationFrame(render);
     if (!visible) return;
     const delta = Math.min(clock.getDelta(), 0.05);
     elapsed += delta;
-    fill.position.x = 7 + Math.sin(elapsed * 0.3) * 0.5;
+    if (!reduceMotion) fill.position.x = 7 + Math.sin(elapsed * 0.3) * 0.5;
     updateWalker(delta, elapsed);
-    if (viewMode === "planet") {
+    if (viewMode === "planet" && !reduceMotion) {
       if (!dragging && !userAdjustedView) planet.group.rotation.y += delta * 0.055;
       planet.group.position.y = planet.baseY + Math.sin(elapsed * 0.72) * 0.055;
     }
@@ -2764,13 +2826,16 @@ export async function initLifeMap(container, options = {}) {
       viewMode === "interior" &&
       interiorPlaceId === "music" &&
       musicAudio &&
-      !musicAudio.paused
+      !musicAudio.paused &&
+      !reduceMotion
     ) {
       interior.rooms.music.group.userData.record.rotation.y += delta * 3.8;
     }
     if (tourMode) {
       const heading = walker.group.rotation.y;
-      if (performance.now() > tourManualUntil) {
+      if (reduceMotion) {
+        azimuth = heading + Math.PI;
+      } else if (performance.now() > tourManualUntil) {
         azimuth = lerpAngle(azimuth, heading + Math.PI, 0.045);
       }
       tourLookAhead.set(
@@ -2778,7 +2843,11 @@ export async function initLifeMap(container, options = {}) {
         0.72,
         walker.group.position.z + Math.cos(heading) * 1.35,
       );
-      target.lerp(tourLookAhead, 0.075);
+      if (reduceMotion) {
+        target.copy(tourLookAhead);
+      } else {
+        target.lerp(tourLookAhead, 0.075);
+      }
       updateCamera();
     }
     renderer.render(scene, camera);
@@ -2810,8 +2879,10 @@ export async function initLifeMap(container, options = {}) {
       window.clearTimeout(instructionTimer);
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
+      reduceMotionQuery.removeEventListener?.("change", handleMotionPreference);
       renderer.dispose();
     },
     { once: true },
   );
+  return true;
 }

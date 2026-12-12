@@ -30,6 +30,7 @@
 }
 
 html {
+  overflow-x: clip;
   scroll-behavior: smooth;
   background: var(--ink);
 }
@@ -46,7 +47,7 @@ body {
   font-family: var(--font-ui);
   font-size: 1.0625rem;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body::selection {
@@ -118,8 +119,8 @@ button {
 }
 
 :focus-visible {
-  outline: 2px solid var(--lime);
-  outline-offset: 5px;
+  outline: 3px solid #0b6a74;
+  outline-offset: 4px;
 }
 
 .skip-link {
@@ -376,7 +377,7 @@ button {
 .section-index {
   margin: 0;
   color: var(--paper-muted);
-  font-size: 0.68rem;
+  font-size: 0.7rem;
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -518,11 +519,10 @@ button {
   margin: 4rem 0 0;
   padding: 0.85rem 1rem;
   max-width: 38rem;
-  background: rgba(255, 255, 255, 0.58);
+  background: #fffdf7;
   border: 1px solid var(--line);
   border-radius: 1.125rem;
   box-shadow: 0 0.75rem 2rem rgba(18, 54, 77, 0.06);
-  backdrop-filter: blur(12px);
 }
 
 .hero__meta div {
@@ -538,7 +538,7 @@ button {
 
 .hero__meta dt {
   color: #61727b;
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   font-weight: 700;
   letter-spacing: 0.2em;
 }
@@ -703,7 +703,7 @@ button {
   color: #f3eee5;
   background: #25c99e;
   border-radius: 999px;
-  font-size: 0.48rem;
+  font-size: 0.56rem;
   font-weight: 800;
   letter-spacing: 0.04em;
 }
@@ -743,7 +743,7 @@ button {
   justify-content: space-between;
   gap: 1rem;
   color: var(--paper-muted);
-  font-size: 0.55rem;
+  font-size: 0.68rem;
   font-weight: 700;
   letter-spacing: 0.12em;
   pointer-events: none;
@@ -820,12 +820,12 @@ button {
 
 .life-map__avatar-speech strong {
   color: #168baa;
-  font-size: 0.58rem;
+  font-size: 0.66rem;
   letter-spacing: 0.1em;
 }
 
 .life-map__avatar-speech span {
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   line-height: 1.55;
 }
 
@@ -845,7 +845,7 @@ button {
   border-radius: 999px;
   box-shadow: 0 0.55rem 1.4rem rgba(18, 54, 77, 0.12);
   cursor: pointer;
-  font-size: 0.66rem;
+  font-size: 0.72rem;
   backdrop-filter: blur(13px);
 }
 
@@ -948,6 +948,12 @@ button {
   border-color: #fff2b3;
 }
 
+.life-map.is-planet-view .map-label:focus-visible,
+.life-map.is-planet-view .life-map__controls button:focus-visible,
+.life-map.is-planet-view .life-map__enter-tour:focus-visible {
+  outline-color: #ffe37a;
+}
+
 .life-map.is-planet-view .life-map__enter-tour {
   color: #eefcff;
   background: rgba(5, 31, 57, 0.76);
@@ -997,14 +1003,14 @@ body.map-tour-open .ambient-grid {
 
 .life-map__controls button {
   min-width: 2.2rem;
-  height: 2.2rem;
+  min-height: 2.2rem;
   padding: 0 0.65rem;
   color: var(--accent-ink);
   background: rgba(255, 255, 255, 0.9);
   border: 1px solid rgba(23, 52, 81, 0.16);
   border-radius: 999px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.72rem;
   box-shadow: 0 0.4rem 1rem rgba(29, 90, 124, 0.12);
   backdrop-filter: blur(12px);
 }
@@ -1049,18 +1055,18 @@ body.map-tour-open .ambient-grid {
 .life-map__card > p:not(.section-index, .life-map__subtitle) {
   margin: 0.8rem 0 1rem;
   color: var(--paper-muted);
-  font-size: 0.76rem;
+  font-size: 0.8rem;
   line-height: 1.7;
 }
 
 .life-map__subtitle {
   margin: 0.4rem 0 0;
   color: #198fbd;
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .life-map__card .text-link {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
 }
 
 .life-map__room-entry {
@@ -1090,7 +1096,7 @@ body.map-tour-open .ambient-grid {
 .map-collection h3 {
   margin: 0 0 0.55rem;
   color: #168baf;
-  font-size: 0.63rem;
+  font-size: 0.68rem;
   font-weight: 800;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1120,13 +1126,13 @@ body.map-tour-open .ambient-grid {
 .map-collection__item span {
   margin-top: 0.16rem;
   color: #168baf;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
 }
 
 .map-collection__item p {
   margin: 0.42rem 0 0;
   color: var(--paper-muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   line-height: 1.55;
 }
 
@@ -1134,7 +1140,7 @@ body.map-tour-open .ambient-grid {
   display: inline-block;
   margin-top: 0.42rem;
   color: #1483aa;
-  font-size: 0.64rem;
+  font-size: 0.68rem;
   text-decoration: underline;
   text-underline-offset: 0.2rem;
 }
@@ -1142,7 +1148,7 @@ body.map-tour-open .ambient-grid {
 .map-collection__state {
   margin: 0;
   color: var(--paper-muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
 }
 
 .life-map__record-player {
@@ -1169,7 +1175,7 @@ body.map-tour-open .ambient-grid {
 
 .record-player__head > span {
   color: #168baa;
-  font-size: 0.56rem;
+  font-size: 0.62rem;
   font-weight: 850;
   letter-spacing: 0.14em;
 }
@@ -1270,7 +1276,7 @@ body.map-tour-open .ambient-grid {
 .record-player__track small {
   margin-top: 0.1rem;
   color: var(--paper-muted);
-  font-size: 0.56rem;
+  font-size: 0.62rem;
 }
 
 @keyframes record-level {
@@ -1303,6 +1309,46 @@ body.map-tour-open .ambient-grid {
   padding: 2rem;
   color: var(--paper-muted);
   text-align: center;
+}
+
+.life-map__fallback-orbit {
+  position: relative;
+  display: grid;
+  width: clamp(7.5rem, 24vw, 11rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.4rem;
+  place-items: center;
+  border: 1px solid rgba(23, 52, 81, 0.15);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5rem rgba(112, 183, 217, 0.08),
+    0 0 0 3rem rgba(242, 201, 76, 0.06);
+}
+
+.life-map__fallback-orbit::before,
+.life-map__fallback-orbit::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.life-map__fallback-orbit::before {
+  width: 68%;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(circle at 34% 28%, #fff9c7 0 8%, transparent 9%),
+    radial-gradient(circle at 50% 42%, #7de1ca, #3db8dc 62%, #1d789a);
+  box-shadow: 0 1rem 2.5rem rgba(35, 145, 170, 0.24);
+}
+
+.life-map__fallback-orbit::after {
+  right: 3%;
+  bottom: 10%;
+  width: 1.2rem;
+  aspect-ratio: 1;
+  background: var(--sun);
+  border: 0.22rem solid #fffdf7;
+  box-shadow: 0 0.25rem 0.75rem rgba(18, 54, 77, 0.16);
 }
 
 .life-map__fallback strong {
@@ -2171,7 +2217,7 @@ body.map-tour-open .ambient-grid {
   border-radius: 999px;
   box-shadow: 0 1rem 3rem rgba(34, 99, 135, 0.18);
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.74rem;
   backdrop-filter: blur(14px);
 }
 
@@ -2256,13 +2302,14 @@ body.map-tour-open .ambient-grid {
 }
 
 .guide-button {
+  min-height: 2rem;
   padding: 0.45rem 0.72rem;
   color: var(--paper-muted);
   background: transparent;
   border: 1px solid var(--line);
   border-radius: 999px;
   cursor: pointer;
-  font-size: 0.65rem;
+  font-size: 0.7rem;
 }
 
 .guide-button--primary {
@@ -2346,7 +2393,7 @@ body.map-tour-open .ambient-grid {
   background: #1b9eaa;
   border: 1px solid rgba(255, 255, 255, 0.34);
   border-radius: 999px;
-  font-size: 0.5rem;
+  font-size: 0.56rem;
   font-weight: 850;
   letter-spacing: 0.08em;
   box-shadow: 0 0.35rem 0.9rem rgba(18, 82, 91, 0.2);
@@ -2642,6 +2689,28 @@ body.map-tour-open .ambient-grid {
   }
 }
 
+@media (max-width: 1200px) {
+  .guide-panel {
+    grid-template-columns: minmax(12rem, 1fr) 13rem;
+    gap: 0.7rem;
+    width: min(34rem, calc(100vw - 1.5rem));
+  }
+
+  .guide-avatar {
+    width: 13rem;
+    height: 18rem;
+  }
+
+  .guide-dialogue {
+    padding: 0.95rem 1rem;
+  }
+
+  .guide-dialogue__message {
+    min-height: 3.9rem;
+    font-size: 0.78rem;
+  }
+}
+
 @media (max-width: 960px) {
   .hero {
     grid-template-columns: 1fr;
@@ -2782,7 +2851,7 @@ body.map-tour-open .ambient-grid {
   }
 
   .life-map__topbar {
-    font-size: 0.52rem;
+    font-size: 0.68rem;
   }
 
   .life-map__topbar span:last-child {
@@ -2813,6 +2882,21 @@ body.map-tour-open .ambient-grid {
   .life-map__controls {
     left: 0.75rem;
     bottom: 0.75rem;
+  }
+
+  .life-map__controls button,
+  .life-map__card-close,
+  .life-map__enter-tour,
+  .life-map__exit-tour,
+  .guide-button,
+  .record-player__track {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .life-map__card-close {
+    width: 2.75rem;
+    height: 2.75rem;
   }
 
   .life-map__enter-tour,
@@ -2976,6 +3060,100 @@ body.map-tour-open .ambient-grid {
 
   .story-dialog__media {
     min-height: 18rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .life-map__controls button,
+  .life-map__card-close,
+  .life-map__enter-tour,
+  .life-map__exit-tour,
+  .guide-button,
+  .guide-launcher,
+  .record-player__track {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+
+  .life-map__card-close {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .text-link {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header.is-scrolled,
+  .site-nav,
+  .guide-launcher,
+  .guide-dialogue,
+  .life-map__card,
+  .life-map__record-player,
+  .life-map__topbar span,
+  .map-label,
+  .life-map__controls button,
+  .life-map__enter-tour,
+  .life-map__exit-tour {
+    backdrop-filter: none !important;
+  }
+
+  .site-header.is-scrolled,
+  .site-nav {
+    background: #fffdf7;
+  }
+
+  .guide-launcher,
+  .life-map__card,
+  .life-map__record-player {
+    background: #fffdf7;
+  }
+
+  .guide-dialogue {
+    background: #f2fff9;
+  }
+
+  .life-map__topbar span {
+    background: #f8fdff;
+  }
+
+  .life-map.is-planet-view .life-map__topbar span {
+    background: #082947;
+  }
+
+  .map-label {
+    background: #fff;
+  }
+
+  .life-map.is-planet-view .map-label {
+    background: #0a2946;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --line: rgba(18, 54, 77, 0.3);
+    --paper-muted: #344d5a;
+  }
+
+  .guide-button,
+  .life-map__controls button,
+  .life-map__enter-tour,
+  .life-map__exit-tour,
+  .map-label,
+  .life-map__card {
+    border-width: 2px;
+  }
+
+  .life-map__topbar span {
+    background: rgba(255, 255, 255, 0.92);
+  }
+
+  .life-map.is-planet-view .life-map__topbar span,
+  .life-map.is-planet-view .map-label {
+    background: #061b30;
   }
 }
 

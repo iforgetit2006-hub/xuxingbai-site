@@ -20,14 +20,14 @@
     <link rel="canonical" href="https://xuxingbai.com.cn/">
     <link rel="icon" href="./assets/images/favicon.svg" type="image/svg+xml">
     <link rel="manifest" href="./site.webmanifest">
-    <link rel="stylesheet" href="./assets/css/styles.css?v=20261212-29">
+    <link rel="stylesheet" href="./assets/css/styles.css?v=20261212-30">
     <link rel="preload" href="./media/avatar/personal-cartoon-standard.glb" as="fetch" type="model/gltf-binary" crossorigin>
     <title>Xuxingbai · 生活现场</title>
     <script>
       document.documentElement.classList.replace("no-js", "js");
     </script>
     <script src="./vendor/supabase.js"></script>
-    <script type="module" src="./assets/js/main.js?v=20261212-29"></script>
+    <script type="module" src="./assets/js/main.js?v=20261212-30"></script>
   </head>
   <body>
     <a class="skip-link" href="#main-content">跳到主要内容</a>
@@ -109,9 +109,14 @@
 
         <div class="life-map" data-life-map aria-label="可交互的个人生活 3D 地图">
           <div class="life-map__canvas" data-map-canvas>
-            <div class="life-map__fallback" aria-hidden="true">
-              <strong>3D 生活地图</strong>
-              <span>当前设备无法加载 3D，你仍可以继续浏览生活记录。</span>
+            <div class="life-map__fallback" role="status" data-map-fallback>
+              <div class="life-map__fallback-orbit" aria-hidden="true"></div>
+              <strong data-map-fallback-title>正在布置私人小星球</strong>
+              <span data-map-fallback-copy>3D 场景展开时，你仍可以先浏览下方的记录与作品。</span>
+              <a class="text-link" href="#life">
+                先浏览生活记录
+                <span aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
           <div class="life-map__labels" data-map-labels></div>
@@ -309,17 +314,17 @@
         <div class="about__portrait" aria-hidden="true">
           <div class="about__portrait-ring"></div>
           <div class="about__portrait-core">
-            <span>40</span>
-            <span>IN MOTION</span>
+            <span>XB</span>
+            <span>LIFE ARCHIVE</span>
           </div>
-          <p>替换为你的照片</p>
+          <p>A LIFE IN MOTION</p>
         </div>
 
         <div class="about__content">
           <p class="section-index">04 / ABOUT</p>
           <h2 id="about-title">
             把日常，
-            <span>过成一场长期的客场。</span>
+            <span>过成一场长久的比赛。</span>
           </h2>
           <p data-site="bio">
             喜欢足球，也喜欢梅西；弹一点吉他，也会读苏轼和别的书。更在意平衡而可持续的节奏，这里记录那些让日子慢慢变得清晰、有趣的片段。

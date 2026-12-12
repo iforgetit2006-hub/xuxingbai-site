@@ -9,6 +9,8 @@ const defaultConfig = {
   tour: [],
 };
 
+const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
 async function loadGuideConfig() {
   try {
     const response = await fetch("./content/guide.json", { cache: "no-store" });
@@ -168,7 +170,7 @@ export async function initGuideGuide() {
 
   function ensureAvatar3d() {
     if (!avatar3dHost || avatar3dPromise) return avatar3dPromise;
-    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-29")
+    avatar3dPromise = import("./guide-avatar-3d.js?v=20261212-30")
       .then(({ initGuideAvatar3D }) => initGuideAvatar3D(avatar3dHost))
       .then((controller) => {
         avatar3dController = controller;
@@ -184,11 +186,16 @@ export async function initGuideGuide() {
     return avatar3dPromise;
   }
 
-  const openGuide = () => {
+  const openGuide = ({ moveFocus = false } = {}) => {
     isOpen = true;
     root.classList.add("is-open");
     launcher.setAttribute("aria-expanded", "true");
     ensureAvatar3d().then((controller) => controller?.setActive(true));
+    if (moveFocus) {
+      window.setTimeout(() => {
+        tourButton.focus({ preventScroll: true });
+      }, 50);
+    }
     gesture();
     const repeatedOpen = introPlayed;
     playIntro();
@@ -197,13 +204,16 @@ export async function initGuideGuide() {
     }
   };
 
-  const closeGuide = () => {
+  const closeGuide = ({ restoreFocus = false } = {}) => {
     isOpen = false;
     root.classList.remove("is-open");
     launcher.setAttribute("aria-expanded", "false");
     avatar3dController?.setActive(false);
     speech?.cancel();
     guideAudio.pause();
+    if (restoreFocus) {
+      window.setTimeout(() => launcher.focus({ preventScroll: true }), 50);
+    }
   };
 
   const setMessage = (text) => {
@@ -214,7 +224,7 @@ export async function initGuideGuide() {
         message.style.opacity = "1";
         speakMessage(text);
       },
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 120,
+      reduceMotionQuery.matches ? 0 : 120,
     );
   };
 
@@ -231,7 +241,7 @@ export async function initGuideGuide() {
         setMessage(text);
         gesture();
         avatar3dController?.celebrate();
-      }, index * (window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 1200 : 3600));
+      }, index * (reduceMotionQuery.matches ? 1200 : 3600));
       introTimers.push(timer);
     });
   }
@@ -246,9 +256,9 @@ export async function initGuideGuide() {
 
   launcher.addEventListener("click", () => {
     window.clearTimeout(autoCollapseTimer);
-    openGuide();
+    openGuide({ moveFocus: true });
   });
-  collapse.addEventListener("click", closeGuide);
+  collapse.addEventListener("click", () => closeGuide({ restoreFocus: true }));
   window.addEventListener("life-map:select", () => {
     closeGuide();
   });
@@ -329,13 +339,20 @@ export async function initGuideGuide() {
   window.setTimeout(() => {
     if (!isOpen) {
       openGuide();
-      if (window.innerWidth <= 960) {
-        autoCollapseTimer = window.setTimeout(() => {
+      autoCollapseTimer = window.setTimeout(
+        () => {
           if (isOpen) closeGuide();
-        }, 8500);
-      }
+        },
+        window.innerWidth <= 1200 ? 7200 : 12000,
+      );
     }
-  }, window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 500 : 1100);
+  }, reduceMotionQuery.matches ? 500 : 1100);
+
+  window.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && isOpen) {
+      closeGuide({ restoreFocus: true });
+    }
+  });
 
   window.addEventListener(
     "pagehide",

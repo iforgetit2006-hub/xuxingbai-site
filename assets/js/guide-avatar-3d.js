@@ -3,6 +3,18 @@ import { GLTFLoader } from "../../vendor/GLTFLoader.js";
 
 export async function initGuideAvatar3D(container) {
   if (!container) throw new Error("缺少导游 3D 容器");
+  const reduceMotionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let reduceMotion = reduceMotionQuery.matches;
+  const handleMotionPreference = (event) => {
+    reduceMotion = event.matches;
+    if (reduceMotion) {
+      currentTilt = 0;
+      targetTilt = 0;
+      pivot.position.set(0, 0, 0);
+      pivot.rotation.z = 0;
+      pivot.scale.setScalar(1);
+    }
+  };
 
   const renderer = new THREE.WebGLRenderer({
     alpha: true,
@@ -106,8 +118,11 @@ export async function initGuideAvatar3D(container) {
   }
 
   function render() {
+    if (!active) {
+      frame = 0;
+      return;
+    }
     frame = window.requestAnimationFrame(render);
-    if (!active) return;
     const delta = Math.min(clock.getDelta(), 0.05);
     const now = performance.now();
     if (!dragging && now - lastInteraction > 2200) {
@@ -115,21 +130,22 @@ export async function initGuideAvatar3D(container) {
     }
     currentRotation += (targetRotation - currentRotation) * 0.1;
     currentTilt += (targetTilt - currentTilt) * 0.1;
-    const celebrating = now < celebrationUntil;
     pivot.rotation.y = currentRotation;
-    pivot.rotation.x =
-      currentTilt + (celebrating ? Math.sin(now * 0.018) * 0.075 : 0);
-    const walkingSpeed = celebrating ? 2.4 : 1.2;
-    const walkingAmount = celebrating ? 0.23 : 0.13;
-    pivot.position.x = Math.sin(clock.elapsedTime * walkingSpeed) * walkingAmount;
-    pivot.rotation.z = Math.sin(clock.elapsedTime * walkingSpeed) * 0.026;
-    pivot.position.y =
-      Math.sin(clock.elapsedTime * 1.2) * 0.012 +
-      (celebrating ? Math.abs(Math.sin(now * 0.016)) * 0.045 : 0);
-    const celebrationScale = celebrating
-      ? 1 + Math.abs(Math.sin(now * 0.016)) * 0.035
-      : 1;
-    pivot.scale.setScalar(celebrationScale);
+    if (reduceMotion) {
+      pivot.rotation.x = currentTilt;
+      pivot.rotation.z = 0;
+      pivot.position.set(0, 0, 0);
+      pivot.scale.setScalar(1);
+    } else {
+      const celebrating = now < celebrationUntil;
+      const breath = Math.sin(clock.elapsedTime * 1.08);
+      const greetingPulse = celebrating ? Math.abs(Math.sin(now * 0.014)) : 0;
+      pivot.rotation.x = currentTilt - greetingPulse * 0.018;
+      pivot.rotation.z = breath * 0.006;
+      pivot.position.x = breath * 0.014;
+      pivot.position.y = breath * 0.003 + greetingPulse * 0.008;
+      pivot.scale.setScalar(1 + greetingPulse * 0.012);
+    }
     renderer.render(scene, camera);
   }
 
@@ -162,21 +178,35 @@ export async function initGuideAvatar3D(container) {
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(container);
+  reduceMotionQuery.addEventListener?.("change", handleMotionPreference);
   resize();
   render();
 
   return {
     celebrate() {
+      if (reduceMotion) {
+        targetTilt = -0.025;
+        currentTilt = -0.025;
+        renderer.render(scene, camera);
+        return;
+      }
       celebrationUntil = performance.now() + 1800;
       targetTilt = -0.07;
     },
     setActive(nextActive) {
       active = nextActive;
-      if (nextActive) clock.getDelta();
+      if (nextActive && !frame) {
+        clock.getDelta();
+        render();
+      } else if (!nextActive && frame) {
+        window.cancelAnimationFrame(frame);
+        frame = 0;
+      }
     },
     dispose() {
       active = false;
       window.cancelAnimationFrame(frame);
+      reduceMotionQuery.removeEventListener?.("change", handleMotionPreference);
       resizeObserver.disconnect();
       renderer.dispose();
     },

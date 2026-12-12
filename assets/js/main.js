@@ -1,6 +1,6 @@
-import { initLifeMap } from "./three-scene.js?v=20261212-29";
-import { createStore } from "./store.js?v=20261212-29";
-import { initGuideGuide } from "./guide.js?v=20261212-29";
+import { initLifeMap } from "./three-scene.js?v=20261212-30";
+import { createStore } from "./store.js?v=20261212-30";
+import { initGuideGuide } from "./guide.js?v=20261212-30";
 
 const state = {
   site: null,
@@ -513,6 +513,17 @@ function setupPrimaryMapEntry() {
   });
 }
 
+function showMapFallback(error) {
+  if (error) console.warn("3D 生活地图不可用，显示静态回退内容。", error);
+  const title = document.querySelector("[data-map-fallback-title]");
+  const copy = document.querySelector("[data-map-fallback-copy]");
+  if (title) title.textContent = "当前设备未加载 3D";
+  if (copy) {
+    copy.textContent =
+      "地图交互暂时不可用，你仍可以通过下方生活记录和作品继续了解这里。";
+  }
+}
+
 function setupDialogs() {
   const publishOpen = document.querySelector("[data-open-publish]");
   const authOpen = document.querySelector("[data-open-auth]");
@@ -695,11 +706,14 @@ async function init() {
   setupDialogs();
   setupForms();
   setupReveals();
-  initLifeMap(document.querySelector("[data-map-canvas]"), {
+  const mapInit = initLifeMap(document.querySelector("[data-map-canvas]"), {
     getStore: () => state.store,
-  }).catch((error) => {
-    console.warn("3D 生活地图初始化失败。", error);
   });
+  Promise.resolve(mapInit)
+    .then((ready) => {
+      if (ready === false) showMapFallback();
+    })
+    .catch(showMapFallback);
   initGuideGuide().catch((error) => {
     console.warn("3D 导游初始化失败。", error);
   });
