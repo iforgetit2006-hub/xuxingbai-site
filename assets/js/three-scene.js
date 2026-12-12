@@ -1714,6 +1714,14 @@ const PLACE_ZONES = {
   mountains: "nature",
 };
 
+const PLANET_PRIMARY_PLACES = new Set([
+  "home",
+  "study",
+  "football",
+  "music",
+  "company",
+]);
+
 export async function initLifeMap(container, options = {}) {
   if (!container || !window.WebGLRenderingContext) return;
   const root = container.closest("[data-life-map]");
@@ -1797,7 +1805,7 @@ export async function initLifeMap(container, options = {}) {
   const avatarLoader = new GLTFLoader();
   const avatarModels = new Map();
   const avatarPaths = {
-    cartoon: "./media/avatar/personal-cartoon.glb",
+    cartoon: "./media/avatar/personal-cartoon-standard.glb",
     football: "./media/avatar/personal-football.glb",
   };
   let currentAvatarVariant = null;
@@ -1883,6 +1891,7 @@ export async function initLifeMap(container, options = {}) {
   const musicAudio = root.querySelector("[data-music-audio]");
   const modeLabel = root.querySelector("[data-map-mode-label]");
   const mapInstructions = root.querySelector("[data-map-instructions]");
+  let instructionTimer = 0;
   let interiorPlaceId = null;
   let interiorLabelEntries = [];
   let recordTracks = [];
@@ -2299,6 +2308,7 @@ export async function initLifeMap(container, options = {}) {
       exitTourButton.hidden = true;
       if (modeLabel) modeLabel.textContent = "PRIVATE PLANET / 3D";
       if (mapInstructions) mapInstructions.textContent = "拖动环绕 · 选择一个地点进入街区";
+      scheduleInstructionFade();
       root.querySelector("[data-map-reset]").textContent = "星球总览";
     } else if (isInterior) {
       camera.fov = 48;
@@ -2320,6 +2330,7 @@ export async function initLifeMap(container, options = {}) {
       prepareRecordPlayer(interiorPlaceId);
       if (modeLabel) modeLabel.textContent = `${interiorPlaceId.toUpperCase()} / INTERIOR`;
       if (mapInstructions) mapInstructions.textContent = "拖动环顾 · 滚轮缩放 · 返回街区";
+      scheduleInstructionFade();
       root.querySelector("[data-map-reset]").textContent = "返回街区";
     } else {
       camera.fov = 38;
@@ -2347,10 +2358,21 @@ export async function initLifeMap(container, options = {}) {
       exitTourButton.hidden = true;
       if (modeLabel) modeLabel.textContent = "LIFE MAP / 3D";
       if (mapInstructions) mapInstructions.textContent = "拖动环绕 · 选择地点或跟随人物游览";
+      scheduleInstructionFade();
       root.querySelector("[data-map-reset]").textContent = "星球总览";
     }
     camera.updateProjectionMatrix();
     updateCamera();
+  }
+
+  function scheduleInstructionFade() {
+    if (!mapInstructions) return;
+    window.clearTimeout(instructionTimer);
+    mapInstructions.classList.remove("is-muted");
+    instructionTimer = window.setTimeout(
+      () => mapInstructions.classList.add("is-muted"),
+      7000,
+    );
   }
 
   function openInterior(place) {
@@ -2687,6 +2709,13 @@ export async function initLifeMap(container, options = {}) {
       }
       projected.copy(labelWorld).project(camera);
       visible = visible && projected.z < 1;
+      if (
+        visible &&
+        viewMode === "planet" &&
+        !PLANET_PRIMARY_PLACES.has(entry.place.id)
+      ) {
+        visible = false;
+      }
       entry.button.hidden = !visible;
       if (!visible) return;
       const x = THREE.MathUtils.clamp(
@@ -2778,6 +2807,7 @@ export async function initLifeMap(container, options = {}) {
     "pagehide",
     () => {
       window.cancelAnimationFrame(frame);
+      window.clearTimeout(instructionTimer);
       visibilityObserver.disconnect();
       resizeObserver.disconnect();
       renderer.dispose();

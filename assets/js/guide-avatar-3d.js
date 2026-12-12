@@ -29,7 +29,7 @@ export async function initGuideAvatar3D(container) {
   scene.add(rim);
 
   const loader = new GLTFLoader();
-  const gltf = await loader.loadAsync("./media/avatar/personal-cartoon-guide.glb");
+  const gltf = await loader.loadAsync("./media/avatar/personal-cartoon-standard.glb");
   const model = gltf.scene;
   const bounds = new THREE.Box3().setFromObject(model);
   const size = bounds.getSize(new THREE.Vector3());
@@ -48,6 +48,22 @@ export async function initGuideAvatar3D(container) {
       object.material.needsUpdate = true;
     }
   });
+
+  const outlineMaterial = new THREE.MeshBasicMaterial({
+    color: 0x173451,
+    side: THREE.BackSide,
+  });
+  const sourceMeshes = [];
+  model.traverse((object) => {
+    if (object.isMesh) sourceMeshes.push(object);
+  });
+  for (const source of sourceMeshes) {
+    const outline = new THREE.Mesh(source.geometry, outlineMaterial);
+    outline.position.copy(source.position);
+    outline.quaternion.copy(source.quaternion);
+    outline.scale.copy(source.scale).multiplyScalar(1.018);
+    source.parent.add(outline);
+  }
 
   const pivot = new THREE.Group();
   pivot.rotation.y = -0.16;
@@ -103,6 +119,10 @@ export async function initGuideAvatar3D(container) {
     pivot.rotation.y = currentRotation;
     pivot.rotation.x =
       currentTilt + (celebrating ? Math.sin(now * 0.018) * 0.075 : 0);
+    const walkingSpeed = celebrating ? 2.4 : 1.2;
+    const walkingAmount = celebrating ? 0.23 : 0.13;
+    pivot.position.x = Math.sin(clock.elapsedTime * walkingSpeed) * walkingAmount;
+    pivot.rotation.z = Math.sin(clock.elapsedTime * walkingSpeed) * 0.026;
     pivot.position.y =
       Math.sin(clock.elapsedTime * 1.2) * 0.012 +
       (celebrating ? Math.abs(Math.sin(now * 0.016)) * 0.045 : 0);
