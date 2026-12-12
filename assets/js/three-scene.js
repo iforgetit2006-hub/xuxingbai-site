@@ -1,4 +1,5 @@
 import * as THREE from "../../vendor/three.module.min.js";
+import { GLTFLoader } from "../../vendor/GLTFLoader.js";
 
 const COLORS = {
   ground: 0x8fdf77,
@@ -1794,6 +1795,42 @@ export async function initLifeMap(container, options = {}) {
   let pointingUntil = 0;
   let greetingIndex = 0;
 
+  async function loadPersonalAvatar() {
+    const loader = new GLTFLoader();
+    const gltf = await loader.loadAsync("./media/avatar/personal-football.glb");
+    const model = gltf.scene;
+    const bounds = new THREE.Box3().setFromObject(model);
+    const size = bounds.getSize(new THREE.Vector3());
+    const scale = 1.52 / Math.max(0.001, size.y);
+    model.scale.setScalar(scale);
+    model.updateMatrixWorld(true);
+    const scaledBounds = new THREE.Box3().setFromObject(model);
+    model.position.y -= scaledBounds.min.y;
+    model.rotation.y = 0;
+    model.traverse((object) => {
+      if (!object.isMesh) return;
+      object.castShadow = false;
+      object.receiveShadow = false;
+      if (object.material?.map) {
+        object.material.map.colorSpace = THREE.SRGBColorSpace;
+        object.material.map.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+      }
+      if (object.material) {
+        object.material.roughness = Math.max(0.62, object.material.roughness ?? 0.7);
+        object.material.needsUpdate = true;
+      }
+    });
+    model.userData.baseY = model.position.y;
+    walker.group.children.forEach((child, index) => {
+      child.visible = index === 0;
+    });
+    walker.group.add(model);
+    walker.loadedAvatar = model;
+  }
+  loadPersonalAvatar().catch((error) => {
+    console.warn("个人 GLB 模型加载失败，继续使用基础人物。", error);
+  });
+
   const selectionRing = mesh(
     new THREE.RingGeometry(0.66, 0.86, 40),
     COLORS.coral,
@@ -2356,6 +2393,18 @@ export async function initLifeMap(container, options = {}) {
     walker.headGroup.rotation.y = Math.sin(elapsed * 0.8) * 0.12;
     walker.torso.scale.y = 1 + Math.sin(elapsed * 1.5) * 0.012;
     const now = performance.now();
+    if (walker.loadedAvatar) {
+      walker.loadedAvatar.rotation.x =
+        (moving ? Math.sin(walkPhase * 0.55) * 0.022 : 0) -
+        (now < greetingUntil ? 0.025 : 0);
+      walker.loadedAvatar.rotation.z =
+        now < greetingUntil
+          ? Math.sin(now * 0.011) * 0.045
+          : Math.sin(elapsed * 1.25) * 0.008;
+      walker.loadedAvatar.position.y =
+        walker.loadedAvatar.userData.baseY +
+        (moving ? Math.abs(Math.sin(walkPhase)) * 0.018 : Math.sin(elapsed * 1.4) * 0.006);
+    }
     const blinkCycle = (elapsed + 0.8) % 4.6;
     const blinking = blinkCycle > 4.46 || (blinkCycle > 0.12 && blinkCycle < 0.22);
     for (const eye of walker.eyes) {
