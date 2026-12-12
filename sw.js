@@ -1,4 +1,4 @@
-const CACHE_VERSION = "in-motion-app-v2026-12-12-1";
+const CACHE_VERSION = "in-motion-app-v2026-12-12-2";
 const SHARE_CACHE = "in-motion-share-v1";
 
 const APP_SHELL = [

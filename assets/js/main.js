@@ -96,7 +96,7 @@ function hydrateSite(site) {
 
   const email = String(site.email || "");
   document.querySelectorAll('[data-site-href="email"]').forEach((node) => {
-    node.href = `mailto:${email}`;
+    node.href = email ? `mailto:${email}` : "#community";
   });
 
   document.querySelectorAll("[data-current-year]").forEach((node) => {
@@ -686,8 +686,8 @@ async function init() {
     loadJson("./content/site.json", {
       name: "Xuxingbai",
       intro: "记录生活、见闻、爱好与作品的个人网站。",
-      email: "hello@xuxingbai.cn",
-      domain: "https://xuxingbai.cn",
+      email: "",
+      domain: "https://xuxingbai.com.cn",
     }),
     loadJson("./content/life.json", []),
     loadJson("./content/works.json", []),
