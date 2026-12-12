@@ -1099,11 +1099,11 @@ function createPlanet(places) {
   group.rotation.set(0.04, 0.3, -0.1);
   const radius = 4.65;
   const ocean = mesh(new THREE.SphereGeometry(radius, 64, 42), 0x24b7dd, {
-    roughness: 0.32,
-    metalness: 0.1,
+    roughness: 0.52,
+    metalness: 0.02,
   });
   ocean.material.emissive = new THREE.Color(0x063958);
-  ocean.material.emissiveIntensity = 0.08;
+  ocean.material.emissiveIntensity = 0.04;
   group.add(ocean);
 
   const atmosphere = new THREE.Mesh(
@@ -1149,12 +1149,12 @@ function createPlanet(places) {
     transparent: true,
     opacity: 0.6,
   });
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(6.15, 0.035, 6, 100), ringMaterial);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(5.72, 0.035, 6, 100), ringMaterial);
   ring.rotation.x = 1.22;
   ring.rotation.z = -0.16;
   group.add(ring);
   const secondRing = new THREE.Mesh(
-    new THREE.TorusGeometry(6.42, 0.022, 6, 100),
+    new THREE.TorusGeometry(5.96, 0.022, 6, 100),
     new THREE.MeshBasicMaterial({
       color: 0xb7a7ff,
       transparent: true,
@@ -1172,7 +1172,7 @@ function createPlanet(places) {
       index % 3 === 0 ? 0xffcf5b : index % 3 === 1 ? 0x70e8d0 : 0xbca8ff,
       { roughness: 0.38 },
     );
-    satellite.position.set(Math.cos(angle) * 6.15, Math.sin(angle * 1.4) * 0.65, Math.sin(angle) * 6.15);
+    satellite.position.set(Math.cos(angle) * 5.72, Math.sin(angle * 1.4) * 0.65, Math.sin(angle) * 5.72);
     group.add(satellite);
   }
 
@@ -1207,11 +1207,11 @@ function createPlanet(places) {
   moon.position.set(4.8, 1.0, 2.7);
   group.add(moon);
 
-  createFloatingShard(group, [-7.2, 1.9, -1.8], 1.05, 0x75e1bb);
-  createFloatingShard(group, [7.4, 2.6, -0.8], 0.82, 0xffca61);
-  createFloatingShard(group, [-6.3, -2.6, 2.7], 0.72, 0xff8d7b);
-  createFloatingShard(group, [5.7, -2.8, 3.1], 0.62, 0x8eddf5);
-  createFloatingShard(group, [0.5, 4.7, -4.8], 0.5, 0xb7a3ff);
+  createFloatingShard(group, [-6.5, 1.8, -1.6], 0.94, 0x75e1bb);
+  createFloatingShard(group, [6.6, 2.3, -0.7], 0.74, 0xffca61);
+  createFloatingShard(group, [-5.7, -2.3, 2.4], 0.64, 0xff8d7b);
+  createFloatingShard(group, [5.2, -2.5, 2.8], 0.56, 0x8eddf5);
+  createFloatingShard(group, [0.4, 4.2, -4.2], 0.46, 0xb7a3ff);
   const stars = createPlanetStars(group);
   return { group, anchors, baseY: group.position.y, stars };
 }
@@ -1557,14 +1557,14 @@ export async function initLifeMap(container, options = {}) {
     if (isPlanet) {
       target.set(0, planet.baseY, 0);
       azimuth = 0.68;
-      polar = 1.02;
-      radius = container.clientWidth < 520 ? 16.8 : 15.2;
+      polar = 0.92;
+      radius = container.clientWidth < 520 ? 22.6 : 21.3;
       userAdjustedView = false;
-      hemisphere.intensity = 1.2;
-      key.intensity = 3.25;
-      fill.intensity = 4.2;
-      warm.intensity = 4.8;
-      rim.intensity = 2.8;
+      hemisphere.intensity = 1.05;
+      key.intensity = 2.45;
+      fill.intensity = 2.2;
+      warm.intensity = 3.4;
+      rim.intensity = 2.2;
       if (avatarAction) avatarAction.hidden = true;
       if (avatarSpeech) avatarSpeech.hidden = true;
     } else {
@@ -1679,7 +1679,7 @@ export async function initLifeMap(container, options = {}) {
     if (!userAdjustedView) {
       radius =
         viewMode === "planet"
-          ? (safeWidth < 520 ? 17.6 : 15.9)
+          ? (safeWidth < 520 ? 22.6 : 21.3)
           : (safeWidth < 520 ? 20.4 : 19.2);
     }
     updateCamera();
@@ -1748,8 +1748,8 @@ export async function initLifeMap(container, options = {}) {
       if (tourMode) tourManualUntil = performance.now() + 3200;
       radius = THREE.MathUtils.clamp(
         radius + event.deltaY * 0.012,
-        tourMode ? 5.4 : viewMode === "planet" ? 10.5 : 11.5,
-        tourMode ? 12 : viewMode === "planet" ? 22 : 25,
+        tourMode ? 5.4 : viewMode === "planet" ? 14 : 11.5,
+        tourMode ? 12 : viewMode === "planet" ? 28 : 25,
       );
       updateCamera();
     },
@@ -1760,7 +1760,7 @@ export async function initLifeMap(container, options = {}) {
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
     radius = Math.max(
-      tourMode ? 5.4 : viewMode === "planet" ? 10.5 : 11.5,
+      tourMode ? 5.4 : viewMode === "planet" ? 14 : 11.5,
       radius - 1.8,
     );
     updateCamera();
@@ -1769,7 +1769,7 @@ export async function initLifeMap(container, options = {}) {
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
     radius = Math.min(
-      tourMode ? 12 : viewMode === "planet" ? 22 : 25,
+      tourMode ? 12 : viewMode === "planet" ? 28 : 25,
       radius + 1.8,
     );
     updateCamera();
