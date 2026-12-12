@@ -757,6 +757,7 @@ function createWalker() {
 
   const headGroup = new THREE.Group();
   headGroup.position.y = 1.46;
+  headGroup.scale.setScalar(1.08);
   group.add(headGroup);
   const head = mesh(new THREE.SphereGeometry(0.25, 28, 22), skin);
   head.scale.set(0.99, 1.1, 0.94);
@@ -819,17 +820,17 @@ function createWalker() {
   const eyes = [];
   const brows = [];
   for (const side of [-1, 1]) {
-    const eyeWhite = mesh(new THREE.SphereGeometry(0.026, 12, 8), 0xf6f2e8);
-    eyeWhite.scale.set(1.1, 0.72, 0.55);
-    eyeWhite.position.set(side * 0.078, 0.035, 0.232);
+    const eyeWhite = mesh(new THREE.SphereGeometry(0.031, 14, 10), 0xf8f4ea);
+    eyeWhite.scale.set(1.12, 0.74, 0.58);
+    eyeWhite.position.set(side * 0.08, 0.038, 0.232);
     headGroup.add(eyeWhite);
-    const pupil = mesh(new THREE.SphereGeometry(0.012, 10, 8), 0x191716);
-    pupil.position.set(side * 0.078, 0.035, 0.25);
+    const pupil = mesh(new THREE.SphereGeometry(0.0145, 12, 8), 0x151313);
+    pupil.position.set(side * 0.08, 0.038, 0.253);
     headGroup.add(pupil);
     const brow = box(
       headGroup,
-      [0.082, 0.014, 0.012],
-      [side * 0.08, 0.112, 0.233],
+      [0.092, 0.016, 0.014],
+      [side * 0.082, 0.119, 0.236],
       0x242124,
     );
     brow.rotation.z = side * -0.08;
@@ -838,12 +839,24 @@ function createWalker() {
     brows.push(brow);
   }
 
-  const nose = mesh(new THREE.SphereGeometry(0.028, 12, 8), skinLight);
-  nose.scale.set(0.72, 1.1, 0.95);
-  nose.position.set(0, -0.018, 0.248);
+  const noseBridge = mesh(new THREE.CapsuleGeometry(0.018, 0.068, 4, 10), skinLight);
+  noseBridge.position.set(0, 0.015, 0.248);
+  headGroup.add(noseBridge);
+  const nose = mesh(new THREE.SphereGeometry(0.036, 14, 10), 0xd39b78);
+  nose.scale.set(0.82, 0.92, 1);
+  nose.position.set(0, -0.024, 0.255);
   headGroup.add(nose);
+  for (const side of [-1, 1]) {
+    const nostril = box(
+      headGroup,
+      [0.012, 0.009, 0.008],
+      [side * 0.013, -0.041, 0.278],
+      0x66463c,
+    );
+    nostril.rotation.z = side * 0.18;
+  }
   const smile = new THREE.Mesh(
-    new THREE.TorusGeometry(0.052, 0.006, 6, 20, Math.PI),
+    new THREE.TorusGeometry(0.058, 0.008, 7, 22, Math.PI),
     new THREE.MeshBasicMaterial({ color: 0x7b493d }),
   );
   smile.position.set(0, -0.085, 0.239);
@@ -853,7 +866,7 @@ function createWalker() {
   const glassesMaterial = new THREE.MeshBasicMaterial({ color: 0x2e3034 });
   for (const side of [-1, 1]) {
     const lens = new THREE.Mesh(
-      new THREE.BoxGeometry(0.125, 0.075, 0.008),
+      new THREE.BoxGeometry(0.134, 0.084, 0.008),
       new THREE.MeshBasicMaterial({
         color: 0x9edbe8,
         transparent: true,
@@ -861,21 +874,21 @@ function createWalker() {
         depthWrite: false,
       }),
     );
-    lens.position.set(side * 0.078, 0.032, 0.258);
+    lens.position.set(side * 0.08, 0.034, 0.269);
     headGroup.add(lens);
     for (const y of [-0.043, 0.043]) {
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.01, 0.012), glassesMaterial);
-      bar.position.set(side * 0.078, 0.032 + y, 0.263);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.011, 0.012), glassesMaterial);
+      bar.position.set(side * 0.08, 0.034 + y, 0.274);
       headGroup.add(bar);
     }
     for (const x of [-0.066, 0.066]) {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.086, 0.012), glassesMaterial);
-      post.position.set(side * 0.078 + x, 0.032, 0.263);
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.011, 0.095, 0.012), glassesMaterial);
+      post.position.set(side * 0.08 + x, 0.034, 0.274);
       headGroup.add(post);
     }
   }
   const bridge = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.01, 0.012), glassesMaterial);
-  bridge.position.set(0, 0.035, 0.265);
+  bridge.position.set(0, 0.035, 0.275);
   headGroup.add(bridge);
   for (const side of [-1, 1]) {
     const temple = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.01, 0.01), glassesMaterial);
@@ -1377,8 +1390,8 @@ export async function initLifeMap(container, options = {}) {
       : GENERAL_GREETINGS;
     const message = messages[greetingIndex % messages.length];
     greetingIndex += 1;
-    greetingUntil = performance.now() + 4600;
-    talkingUntil = performance.now() + 2100;
+    greetingUntil = performance.now() + 6200;
+    talkingUntil = performance.now() + 2300;
     if (avatarSpeech && avatarSpeechText) {
       avatarSpeechText.textContent = message;
       avatarSpeech.hidden = false;
@@ -1386,14 +1399,15 @@ export async function initLifeMap(container, options = {}) {
     walkPath.length = 0;
     walker.group.rotation.y = azimuth;
     if (tourMode) {
-      tourManualUntil = performance.now() + 4800;
-      target.set(walker.group.position.x, 0.82, walker.group.position.z);
-      radius = Math.min(radius, 6.7);
+      tourManualUntil = performance.now() + 6400;
+      target.set(walker.group.position.x, 1.02, walker.group.position.z);
+      radius = Math.min(radius, 4.35);
+      polar = 1.03;
       updateCamera();
     } else {
-      target.set(walker.group.position.x, 0.84, walker.group.position.z);
-      polar = 0.94;
-      radius = Math.min(radius, 9.4);
+      target.set(walker.group.position.x, 1.02, walker.group.position.z);
+      polar = 1.0;
+      radius = Math.min(radius, 5.4);
       userAdjustedView = true;
       updateCamera();
     }
