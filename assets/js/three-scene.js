@@ -1,19 +1,54 @@
 import * as THREE from "../../vendor/three.module.min.js";
 
 const COLORS = {
-  ground: 0xd8d5bf,
-  groundEdge: 0x9f9c85,
-  mint: 0xa9dfcd,
-  green: 0x5d9878,
-  field: 0x3d805f,
-  blue: 0x315f83,
-  navy: 0x1d3b58,
-  coral: 0xe47a62,
-  cream: 0xf3eee1,
-  water: 0x72bed5,
-  mountain: 0x557a6b,
-  mountainFar: 0x789489,
+  ground: 0x8f9e7e,
+  groundEdge: 0x66725c,
+  mint: 0xa9c9bc,
+  green: 0x4d7055,
+  field: 0x36774b,
+  blue: 0x315f78,
+  navy: 0x1a2d3b,
+  coral: 0xa65e4f,
+  cream: 0xd8ccb6,
+  water: 0x4f8390,
+  mountain: 0x4f6257,
+  mountainFar: 0x7c877e,
+  path: 0xb9ad94,
+  pathEdge: 0x827766,
+  asphalt: 0x555b58,
+  wood: 0x795a43,
+  window: 0x8eb1b6,
+  glow: 0xe3bd78,
 };
+
+let surfaceTexture;
+
+function getSurfaceTexture() {
+  if (surfaceTexture) return surfaceTexture;
+  const canvas = document.createElement("canvas");
+  canvas.width = 128;
+  canvas.height = 128;
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  let seed = 37;
+  for (let index = 0; index < 720; index += 1) {
+    seed = (seed * 16807) % 2147483647;
+    const x = seed % canvas.width;
+    seed = (seed * 16807) % 2147483647;
+    const y = seed % canvas.height;
+    const shade = 208 + (seed % 34);
+    const alpha = 0.035 + (seed % 5) * 0.008;
+    context.fillStyle = `rgba(${shade}, ${shade}, ${shade}, ${alpha})`;
+    context.fillRect(x, y, 1 + (seed % 2), 1 + (seed % 2));
+  }
+  surfaceTexture = new THREE.CanvasTexture(canvas);
+  surfaceTexture.wrapS = THREE.RepeatWrapping;
+  surfaceTexture.wrapT = THREE.RepeatWrapping;
+  surfaceTexture.colorSpace = THREE.SRGBColorSpace;
+  surfaceTexture.repeat.set(12, 12);
+  return surfaceTexture;
+}
 
 function mesh(geometry, color, options = {}) {
   return new THREE.Mesh(
@@ -44,50 +79,154 @@ function cylinder(group, radius, height, position, color, segments = 20) {
   return item;
 }
 
+function addContactShadow(group, x, z, radiusX, radiusZ = radiusX, opacity = 0.16) {
+  const shadow = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 32),
+    new THREE.MeshBasicMaterial({
+      color: 0x1f302a,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+    }),
+  );
+  shadow.rotation.x = -Math.PI / 2;
+  shadow.position.set(x, 0.018, z);
+  shadow.scale.set(radiusX, radiusZ, 1);
+  group.add(shadow);
+  return shadow;
+}
+
+function addGableRoof(group, width, depth, eaveY, height, color) {
+  const halfWidth = width / 2;
+  const slopeLength = Math.hypot(halfWidth, height);
+  const angle = Math.atan2(height, halfWidth);
+  for (const side of [-1, 1]) {
+    const panel = box(
+      group,
+      [slopeLength, 0.09, depth],
+      [side * width / 4, eaveY + height / 2, 0],
+      color,
+      { roughness: 0.82 },
+    );
+    panel.rotation.z = side * -angle;
+  }
+}
+
+function createPath(parent, points, width, color = COLORS.path, edgeColor = COLORS.pathEdge) {
+  const curve = new THREE.CatmullRomCurve3(
+    points.map(([x, z]) => new THREE.Vector3(x, 0.18, z)),
+    false,
+    "catmullrom",
+    0.28,
+  );
+  const border = mesh(
+    new THREE.TubeGeometry(curve, 72, width * 0.7, 8, false),
+    edgeColor,
+    { roughness: 1 },
+  );
+  border.scale.y = 0.1;
+  parent.add(border);
+  const walkway = mesh(
+    new THREE.TubeGeometry(curve, 72, width * 0.58, 8, false),
+    color,
+    { roughness: 0.96, map: getSurfaceTexture() },
+  );
+  walkway.scale.y = 0.12;
+  walkway.position.y = 0.012;
+  parent.add(walkway);
+  return walkway;
+}
+
+function createLamp(parent, x, z, scale = 1) {
+  cylinder(parent, 0.035 * scale, 0.9 * scale, [x, 0.48 * scale, z], 0x3d423e, 8);
+  const light = mesh(
+    new THREE.SphereGeometry(0.09 * scale, 12, 8),
+    COLORS.glow,
+    { emissive: COLORS.glow, emissiveIntensity: 0.55, roughness: 0.35 },
+  );
+  light.position.set(x, 0.94 * scale, z);
+  parent.add(light);
+  const cap = mesh(
+    new THREE.ConeGeometry(0.14 * scale, 0.11 * scale, 10),
+    0x313733,
+  );
+  cap.position.set(x, 1.04 * scale, z);
+  parent.add(cap);
+}
+
 function createHome() {
   const group = new THREE.Group();
-  box(group, [1.7, 0.9, 1.35], [0, 0.5, 0], COLORS.cream);
-  const roof = mesh(new THREE.ConeGeometry(1.3, 0.78, 4), COLORS.coral);
-  roof.position.y = 1.32;
-  roof.rotation.y = Math.PI / 4;
-  group.add(roof);
-  box(group, [0.34, 0.65, 0.06], [0, 0.37, 0.69], COLORS.navy);
-  for (const x of [-0.5, 0.5]) {
-    box(group, [0.34, 0.34, 0.06], [x, 0.67, 0.7], COLORS.water);
+  addContactShadow(group, 0, 0.12, 1.22, 0.92);
+  box(group, [1.82, 1.08, 1.42], [0, 0.56, 0], COLORS.cream, {
+    roughness: 0.92,
+  });
+  box(group, [0.78, 0.86, 1.16], [0.96, 0.46, -0.08], 0xc4b79f, {
+    roughness: 0.94,
+  });
+  addGableRoof(group, 1.94, 1.54, 1.1, 0.64, 0x6f4c42);
+  addGableRoof(group, 0.9, 1.24, 0.9, 0.36, 0x604339);
+
+  box(group, [0.34, 0.66, 0.07], [-0.1, 0.36, 0.735], COLORS.wood);
+  box(group, [0.09, 0.09, 0.03], [0.06, 0.38, 0.775], COLORS.glow);
+  for (const x of [-0.62, 0.4, 1.08]) {
+    box(group, [0.34, 0.36, 0.055], [x, 0.69, 0.735], COLORS.window, {
+      emissive: COLORS.glow,
+      emissiveIntensity: 0.07,
+      roughness: 0.24,
+      metalness: 0.05,
+    });
+    box(group, [0.38, 0.035, 0.07], [x, 0.51, 0.752], COLORS.navy);
+    box(group, [0.38, 0.035, 0.07], [x, 0.87, 0.752], COLORS.navy);
   }
-  for (const x of [-0.76, 0.76]) {
-    cylinder(group, 0.09, 1.05, [x, 0.55, 0.45], COLORS.green, 12);
-  }
+  box(group, [0.34, 0.62, 0.08], [0.96, 0.34, 0.53], COLORS.navy);
+  box(group, [0.26, 0.55, 0.28], [0.16, 1.25, -0.18], 0x584b42);
   return group;
 }
 
 function createCompany() {
   const group = new THREE.Group();
-  box(group, [1.1, 2.35, 1.1], [0, 1.2, 0], COLORS.navy);
-  for (let y = 0.35; y < 2.1; y += 0.42) {
-    for (let x = -0.34; x <= 0.34; x += 0.22) {
-      box(group, [0.12, 0.13, 0.05], [x, y, 0.58], COLORS.mint);
-    }
+  addContactShadow(group, 0, 0.08, 1.12, 0.92, 0.2);
+  box(group, [1.22, 2.62, 1.12], [0, 1.33, 0], 0x2f4653, {
+    roughness: 0.64,
+    metalness: 0.12,
+  });
+  box(group, [0.88, 2.15, 0.055], [0, 1.45, 0.59], COLORS.window, {
+    roughness: 0.2,
+    metalness: 0.3,
+    transparent: true,
+    opacity: 0.84,
+  });
+  for (let y = 0.45; y < 2.35; y += 0.38) {
+    box(group, [0.94, 0.035, 0.075], [0, y, 0.622], 0x263b45);
   }
-  box(group, [0.08, 0.55, 0.08], [0.25, 2.65, 0], COLORS.coral);
+  for (let x = -0.34; x <= 0.34; x += 0.23) {
+    box(group, [0.035, 2.05, 0.075], [x, 1.45, 0.622], 0x6f858a);
+  }
+  box(group, [0.7, 0.08, 0.5], [0, 0.18, 0.9], COLORS.navy);
+  for (const x of [-0.28, 0.28]) {
+    box(group, [0.045, 0.72, 0.045], [x, 0.56, 0.95], 0x9ba3a0);
+  }
+  box(group, [0.42, 0.11, 0.72], [0, 2.75, 0], 0x4a5b61);
+  box(group, [0.13, 0.38, 0.13], [0.3, 2.98, -0.15], 0x6f7774);
   return group;
 }
 
 function createFootball() {
   const group = new THREE.Group();
+  addContactShadow(group, 0, 0, 2.55, 1.75, 0.14);
   const field = box(
     group,
-    [3.9, 0.08, 2.45],
+    [4.15, 0.08, 2.58],
     [0, 0.1, 0],
     COLORS.field,
-    { roughness: 0.9 },
+    { roughness: 0.96, map: getSurfaceTexture() },
   );
-  const white = 0xe7eee5;
+  const white = 0xd7dfd7;
   for (const z of [-0.08, 0.08]) {
-    box(group, [3.55, 0.018, 0.025], [0, 0.16, z], white);
+    box(group, [3.75, 0.018, 0.024], [0, 0.16, z], white);
   }
   for (const x of [0]) {
-    box(group, [0.025, 0.018, 2.1], [x, 0.16, 0], white);
+    box(group, [0.024, 0.018, 2.24], [x, 0.16, 0], white);
   }
   const centerCircle = new THREE.Mesh(
     new THREE.TorusGeometry(0.42, 0.018, 5, 32),
@@ -96,13 +235,28 @@ function createFootball() {
   centerCircle.rotation.x = Math.PI / 2;
   centerCircle.position.y = 0.17;
   group.add(centerCircle);
-  for (const x of [-1.9, 1.9]) {
-    box(group, [0.05, 0.62, 0.75], [x, 0.46, 0], white);
-    const net = box(group, [0.025, 0.5, 0.62], [x + (x < 0 ? 0.015 : -0.015), 0.45, 0], 0xd7e8dd, {
+  for (const x of [-2.02, 2.02]) {
+    box(group, [0.05, 0.68, 0.78], [x, 0.49, 0], 0xc7d1c9);
+    const net = box(group, [0.025, 0.54, 0.65], [x + (x < 0 ? 0.015 : -0.015), 0.47, 0], 0xd7e1da, {
       transparent: true,
-      opacity: 0.32,
+      opacity: 0.28,
     });
     net.material.wireframe = true;
+  }
+  for (const z of [-1.48, 1.48]) {
+    box(group, [2.7, 0.28, 0.35], [0, 0.22, z], 0x6c7470);
+    box(group, [2.5, 0.09, 0.42], [0, 0.4, z], 0xa5aaa2);
+  }
+  for (const x of [-2.18, 2.18]) {
+    for (const z of [-1.48, 1.48]) {
+      cylinder(group, 0.032, 1.32, [x, 0.68, z], 0x666d68, 8);
+      for (const dx of [-0.14, 0.1]) {
+        box(group, [0.2, 0.11, 0.08], [x + dx, 1.36, z], 0xd6cfb7, {
+          emissive: 0xd6cfb7,
+          emissiveIntensity: 0.18,
+        });
+      }
+    }
   }
   const ball = mesh(new THREE.IcosahedronGeometry(0.16, 1), 0xf7f2df);
   ball.position.set(0.55, 0.28, 0.35);
@@ -113,94 +267,232 @@ function createFootball() {
 
 function createMall() {
   const group = new THREE.Group();
-  box(group, [1.8, 1.15, 1.35], [0, 0.62, 0], 0xb99c72);
-  box(group, [1.95, 0.12, 1.48], [0, 1.28, 0], COLORS.cream);
-  for (let x = -0.68; x <= 0.68; x += 0.34) {
-    box(group, [0.24, 0.36, 0.05], [x, 0.83, 0.71], x < 0 ? COLORS.mint : COLORS.coral);
+  addContactShadow(group, 0, 0.08, 1.15, 0.94);
+  box(group, [1.82, 1.16, 1.38], [0, 0.63, 0], 0xa18a6d, {
+    roughness: 0.8,
+  });
+  box(group, [0.72, 1.02, 0.42], [0, 0.69, 0.8], COLORS.window, {
+    transparent: true,
+    opacity: 0.74,
+    roughness: 0.16,
+    metalness: 0.24,
+  });
+  box(group, [2.02, 0.12, 1.56], [0, 1.3, 0], 0x6a675f);
+  box(group, [0.58, 0.5, 0.055], [0, 0.31, 0.905], COLORS.navy);
+  for (const x of [-0.62, -0.35, 0.35, 0.62]) {
+    box(group, [0.045, 0.92, 0.06], [x, 0.64, 0.797], 0x676d6a);
   }
-  box(group, [0.52, 0.52, 0.05], [0, 0.26, 0.72], COLORS.navy);
+  for (const x of [-0.62, 0.62]) {
+    box(group, [0.19, 0.52, 0.05], [x, 0.69, 0.713], COLORS.glow, {
+      emissive: COLORS.glow,
+      emissiveIntensity: 0.12,
+    });
+  }
+  box(group, [1.2, 0.08, 0.5], [0, 1.16, 0.98], 0x71695c);
   return group;
 }
 
 function createCinema() {
   const group = new THREE.Group();
-  box(group, [1.9, 1.1, 1.3], [0, 0.6, 0], 0x293b4d);
-  box(group, [2.05, 0.28, 1.42], [0, 1.27, 0], COLORS.coral);
-  box(group, [1.4, 0.45, 0.06], [0, 0.78, 0.69], COLORS.cream);
-  const screen = box(group, [1.12, 0.2, 0.035], [0, 0.78, 0.73], COLORS.mint);
-  screen.material.emissive = new THREE.Color(COLORS.mint);
-  screen.material.emissiveIntensity = 0.15;
+  addContactShadow(group, 0, 0.08, 1.2, 0.94, 0.22);
+  box(group, [1.96, 1.18, 1.34], [0, 0.63, 0], 0x303d48, {
+    roughness: 0.7,
+  });
+  box(group, [2.12, 0.26, 1.48], [0, 1.35, 0], COLORS.coral);
+  box(group, [1.55, 0.52, 0.06], [0, 0.86, 0.7], 0x1c2831);
+  const screen = box(group, [1.22, 0.22, 0.035], [0, 0.86, 0.74], COLORS.glow, {
+    emissive: COLORS.glow,
+    emissiveIntensity: 0.3,
+  });
+  box(group, [0.48, 0.58, 0.055], [-0.7, 0.68, 0.715], 0x9f5849);
+  box(group, [0.48, 0.58, 0.055], [0.7, 0.68, 0.715], 0x476f78);
+  box(group, [1.32, 0.08, 0.48], [0, 1.14, 0.91], 0x50534f);
+  for (const x of [-0.86, 0.86]) {
+    box(group, [0.06, 0.9, 0.06], [x, 0.52, 0.72], COLORS.glow, {
+      emissive: COLORS.glow,
+      emissiveIntensity: 0.38,
+    });
+  }
   return group;
 }
 
 function createMusicRoom() {
   const group = new THREE.Group();
-  box(group, [1.3, 0.9, 1.1], [0, 0.5, 0], 0x536d61);
-  const roof = mesh(new THREE.ConeGeometry(1, 0.55, 4), COLORS.navy);
-  roof.position.y = 1.2;
-  roof.rotation.y = Math.PI / 4;
-  group.add(roof);
+  addContactShadow(group, 0, 0.05, 0.9, 0.8);
+  box(group, [1.38, 0.95, 1.14], [0, 0.52, 0], 0x596d60);
+  addGableRoof(group, 1.48, 1.22, 0.99, 0.46, 0x364953);
+  box(group, [0.34, 0.52, 0.055], [0, 0.66, 0.6], COLORS.window, {
+    emissive: COLORS.glow,
+    emissiveIntensity: 0.08,
+    roughness: 0.2,
+  });
+  box(group, [0.28, 0.6, 0.055], [-0.47, 0.38, 0.6], COLORS.wood);
   const guitarBody = mesh(new THREE.SphereGeometry(0.22, 16, 12), COLORS.coral);
   guitarBody.scale.set(0.78, 1.05, 0.35);
-  guitarBody.position.set(0, 0.78, 0.62);
+  guitarBody.position.set(0.45, 0.77, 0.65);
   group.add(guitarBody);
-  const neck = box(group, [0.07, 0.48, 0.06], [0, 1.06, 0.62], COLORS.cream);
+  const neck = box(group, [0.07, 0.48, 0.06], [0.45, 1.05, 0.65], COLORS.cream);
   neck.rotation.z = -0.25;
   return group;
 }
 
 function createStudy() {
   const group = new THREE.Group();
-  box(group, [1.45, 0.9, 1.05], [0, 0.5, 0], 0x7f765d);
-  box(group, [1.6, 0.1, 1.18], [0, 1, 0], COLORS.cream);
-  const bookColors = [COLORS.coral, COLORS.mint, COLORS.blue, COLORS.cream];
-  for (let i = 0; i < 8; i += 1) {
-    box(
-      group,
-      [0.1, 0.24 + (i % 3) * 0.08, 0.32],
-      [-0.35 + i * 0.1, 1.18 + (i % 2) * 0.05, 0],
-      bookColors[i % bookColors.length],
-    );
+  addContactShadow(group, 0, 0.04, 0.95, 0.82);
+  box(group, [1.46, 0.94, 1.08], [0, 0.5, 0], 0x776a58, {
+    roughness: 0.94,
+  });
+  addGableRoof(group, 1.58, 1.18, 0.97, 0.52, 0x51443a);
+  for (const x of [-0.42, 0, 0.42]) {
+    box(group, [0.22, 0.54, 0.055], [x, 0.63, 0.57], COLORS.window, {
+      emissive: COLORS.glow,
+      emissiveIntensity: 0.09,
+      roughness: 0.2,
+    });
+    box(group, [0.26, 0.035, 0.065], [x, 0.36, 0.582], COLORS.wood);
+  }
+  box(group, [0.22, 0.52, 0.055], [0, 0.28, 0.575], 0x2a3840);
+  for (let index = 0; index < 5; index += 1) {
+    box(group, [0.055, 0.18 + (index % 2) * 0.04, 0.08], [-0.14 + index * 0.07, 0.19, 0.62], index % 2 ? COLORS.coral : COLORS.mint);
   }
   return group;
 }
 
 function createSolitude() {
   const group = new THREE.Group();
-  const platform = mesh(new THREE.CylinderGeometry(0.85, 0.9, 0.14, 24), COLORS.cream);
+  addContactShadow(group, 0, 0, 1.02, 0.95, 0.13);
+  const platform = mesh(new THREE.CylinderGeometry(0.85, 0.9, 0.14, 24), 0x998b76);
   platform.position.y = 0.07;
   group.add(platform);
   for (const x of [-0.45, 0.45]) {
     for (const z of [-0.35, 0.35]) {
-      cylinder(group, 0.045, 1.1, [x, 0.64, z], 0x6d6a59, 8);
+      cylinder(group, 0.045, 1.1, [x, 0.64, z], 0x5f6257, 8);
     }
   }
-  const roof = mesh(new THREE.ConeGeometry(0.95, 0.55, 4), COLORS.coral);
+  const roof = mesh(new THREE.ConeGeometry(0.95, 0.55, 4), 0x644c42);
   roof.position.y = 1.4;
   roof.rotation.y = Math.PI / 4;
   group.add(roof);
-  box(group, [0.7, 0.14, 0.24], [0, 0.45, 0], COLORS.coral);
+  box(group, [0.72, 0.1, 0.28], [0, 0.47, 0], COLORS.wood);
+  for (const x of [-0.46, 0.46]) {
+    box(group, [0.08, 0.36, 0.28], [x, 0.3, 0], 0x5a5146);
+  }
+  cylinder(group, 0.16, 0.26, [0, 0.28, -0.36], 0x545b50, 10);
   return group;
 }
 
 function createTree(color = COLORS.green) {
   const group = new THREE.Group();
-  cylinder(group, 0.07, 0.7, [0, 0.35, 0], 0x6b5944, 8);
-  const crown = mesh(new THREE.ConeGeometry(0.36, 0.82, 7), color);
-  crown.position.y = 0.98;
+  addContactShadow(group, 0, 0, 0.42, 0.4, 0.1);
+  const trunk = mesh(new THREE.CylinderGeometry(0.055, 0.1, 0.78, 8), 0x5e4e3e);
+  trunk.position.y = 0.4;
+  group.add(trunk);
+  const crown = mesh(new THREE.IcosahedronGeometry(0.42, 1), color, {
+    roughness: 0.92,
+  });
+  crown.scale.set(0.88, 1.18, 0.84);
+  crown.position.y = 1.04;
   group.add(crown);
+  const crownSide = mesh(new THREE.IcosahedronGeometry(0.28, 1), color, {
+    roughness: 0.94,
+  });
+  crownSide.position.set(0.23, 0.9, 0.08);
+  group.add(crownSide);
   return group;
 }
 
 function createMountain(scale, color) {
   const group = new THREE.Group();
-  const peak = mesh(new THREE.ConeGeometry(0.95 * scale, 2.1 * scale, 7), color);
+  const base = mesh(new THREE.ConeGeometry(1.18 * scale, 0.72 * scale, 9), 0x5e6d61);
+  base.position.y = 0.35 * scale;
+  group.add(base);
+  const peak = mesh(new THREE.ConeGeometry(0.95 * scale, 2.1 * scale, 9), color, {
+    roughness: 0.98,
+  });
   peak.position.y = 1.05 * scale;
   group.add(peak);
-  const snow = mesh(new THREE.ConeGeometry(0.38 * scale, 0.55 * scale, 7), COLORS.cream);
+  const snow = mesh(new THREE.ConeGeometry(0.38 * scale, 0.55 * scale, 9), 0xc9cec7);
   snow.position.y = 1.78 * scale;
   group.add(snow);
   return group;
+}
+
+function createBridge(parent) {
+  const group = new THREE.Group();
+  group.position.set(0.8, 0, -4.0);
+  box(group, [1.2, 0.1, 1.78], [0, 0.15, 0], COLORS.wood);
+  for (let index = -4; index <= 4; index += 1) {
+    box(group, [1.16, 0.018, 0.035], [0, 0.21, index * 0.2], 0x5e4636);
+  }
+  for (const x of [-0.49, 0.49]) {
+    box(group, [0.05, 0.34, 1.72], [x, 0.38, 0], 0x4f4033);
+    for (let index = -3; index <= 3; index += 1) {
+      box(group, [0.045, 0.42, 0.045], [x, 0.34, index * 0.27], 0x4f4033);
+    }
+  }
+  parent.add(group);
+  markPlace(group, "river");
+}
+
+function createCloud(parent, x, y, z, scale) {
+  const cloud = new THREE.Group();
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xf2f1e8,
+    transparent: true,
+    opacity: 0.44,
+    depthWrite: false,
+  });
+  const parts = [
+    [-0.38, 0, 0.16],
+    [0, 0.08, 0.24],
+    [0.4, 0, 0.18],
+    [0.1, -0.04, 0.3],
+  ];
+  for (const [px, py, radius] of parts) {
+    const puff = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 8), material);
+    puff.position.set(px, py, 0);
+    cloud.add(puff);
+  }
+  cloud.position.set(x, y, z);
+  cloud.scale.setScalar(scale);
+  parent.add(cloud);
+}
+
+function addWildflowers(parent) {
+  const clusters = [
+    [-6.7, 3.2],
+    [-6.2, 2.6],
+    [-5.6, 2.9],
+    [-2.3, 2.8],
+    [5.5, 3.1],
+    [6.2, 2.7],
+    [6.5, 1.8],
+    [-6.7, 0.4],
+    [6.8, -1.9],
+  ];
+  const count = 72;
+  const geometry = new THREE.SphereGeometry(0.04, 6, 4);
+  const material = new THREE.MeshStandardMaterial({
+    color: 0xd3c48d,
+    roughness: 0.9,
+  });
+  const flowers = new THREE.InstancedMesh(geometry, material, count);
+  const dummy = new THREE.Object3D();
+  for (let index = 0; index < count; index += 1) {
+    const [baseX, baseZ] = clusters[index % clusters.length];
+    const angle = index * 2.399;
+    const radius = 0.12 + (index % 7) * 0.055;
+    dummy.position.set(
+      baseX + Math.cos(angle) * radius,
+      0.08 + (index % 3) * 0.014,
+      baseZ + Math.sin(angle) * radius,
+    );
+    dummy.scale.setScalar(0.7 + (index % 4) * 0.12);
+    dummy.updateMatrix();
+    flowers.setMatrixAt(index, dummy.matrix);
+  }
+  flowers.instanceMatrix.needsUpdate = true;
+  parent.add(flowers);
 }
 
 function markPlace(group, id) {
@@ -212,7 +504,8 @@ function markPlace(group, id) {
 
 function addWorld(scene, places) {
   const ground = mesh(new THREE.CylinderGeometry(8.8, 9.2, 0.34, 64), COLORS.ground, {
-    roughness: 0.94,
+    roughness: 0.98,
+    map: getSurfaceTexture(),
   });
   ground.position.y = -0.18;
   ground.scale.z = 0.72;
@@ -227,6 +520,45 @@ function addWorld(scene, places) {
   edge.scale.y = 0.72;
   scene.add(edge);
 
+  const districtMaterial = (color, opacity) =>
+    mesh(new THREE.CircleGeometry(1, 64), color, {
+      roughness: 1,
+      transparent: true,
+      opacity,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+    });
+  const districts = [
+    [-3.4, 2.45, 3.8, 2.35, 0x8d9b81, 0.58, -0.08],
+    [3.75, 0.45, 3.25, 2.6, 0x9b9787, 0.56, -0.06],
+    [0.75, 3.75, 4.15, 1.7, 0x6f896b, 0.56, 0.04],
+  ];
+  districts.forEach(([x, z, scaleX, scaleZ, color, opacity, rotation]) => {
+    const district = districtMaterial(color, opacity);
+    district.rotation.x = -Math.PI / 2;
+    district.rotation.z = rotation;
+    district.scale.set(scaleX, scaleZ, 1);
+    district.position.set(x, 0.01, z);
+    scene.add(district);
+  });
+
+  const plaza = mesh(new THREE.CircleGeometry(1.42, 48), COLORS.path, {
+    roughness: 0.96,
+    map: getSurfaceTexture(),
+  });
+  plaza.rotation.x = -Math.PI / 2;
+  plaza.position.set(0.65, 0.022, 0.62);
+  scene.add(plaza);
+  const plazaRing = mesh(
+    new THREE.RingGeometry(1.03, 1.1, 48),
+    0xe1d8c5,
+    { roughness: 0.92, side: THREE.DoubleSide },
+  );
+  plazaRing.rotation.x = -Math.PI / 2;
+  plazaRing.position.set(0.65, 0.032, 0.62);
+  scene.add(plazaRing);
+
   const waterCurve = new THREE.CatmullRomCurve3([
     new THREE.Vector3(-8.2, 0.035, -3.6),
     new THREE.Vector3(-4.5, 0.04, -4.05),
@@ -234,14 +566,23 @@ function addWorld(scene, places) {
     new THREE.Vector3(3.2, 0.04, -4.35),
     new THREE.Vector3(7.8, 0.04, -3.45),
   ]);
+  const riverBank = mesh(
+    new THREE.TubeGeometry(waterCurve, 80, 0.72, 10, false),
+    0x677365,
+    { roughness: 1 },
+  );
+  riverBank.scale.y = 0.07;
+  scene.add(riverBank);
   const river = mesh(
     new THREE.TubeGeometry(waterCurve, 80, 0.52, 8, false),
     COLORS.water,
-    { roughness: 0.3, transparent: true, opacity: 0.82 },
+    { roughness: 0.2, metalness: 0.08, transparent: true, opacity: 0.9 },
   );
-  river.scale.y = 0.08;
+  river.scale.y = 0.065;
+  river.position.y = 0.01;
   scene.add(river);
   markPlace(river, "river");
+  createBridge(scene);
 
   const mountains = [
     [-6.4, -5.5, 1.25],
@@ -277,14 +618,56 @@ function addWorld(scene, places) {
     markPlace(group, place.id);
   }
 
+  createPath(
+    scene,
+    [
+      [-7.0, 1.55],
+      [-4.9, 1.65],
+      [-2.3, 1.15],
+      [0.65, 0.62],
+      [2.4, 0.2],
+      [4.7, -0.35],
+      [7.0, 0.05],
+    ],
+    1.02,
+    COLORS.asphalt,
+    0x74786d,
+  );
+  createPath(
+    scene,
+    [
+      [-6.0, 4.55],
+      [-5.25, 3.3],
+      [-3.6, 2.35],
+      [-1.6, -0.4],
+      [0.4, -1.1],
+      [1.2, -2.9],
+      [0.8, -4.0],
+    ],
+    0.62,
+  );
+  createPath(
+    scene,
+    [
+      [-5.75, 3.9],
+      [-3.2, 3.5],
+      [-0.4, 4.05],
+      [2.45, 3.72],
+      [5.55, 2.2],
+      [4.7, -0.25],
+    ],
+    0.54,
+  );
+
   const treePositions = [
-    [-7.1, 1.9, 0.8],
-    [-6.7, 3.4, 0.7],
-    [-2.1, 2.5, 0.6],
-    [1.9, -2.8, 0.7],
-    [4.2, 0.4, 0.55],
-    [7.2, 1.8, 0.65],
-    [-7.2, -1.1, 0.75],
+    [-7.15, 1.8, 0.9],
+    [-6.8, 3.55, 0.74],
+    [-2.25, 2.82, 0.68],
+    [1.75, -2.45, 0.72],
+    [4.2, 1.08, 0.58],
+    [7.15, 1.72, 0.7],
+    [-7.15, -1.1, 0.82],
+    [6.6, -4.65, 0.76],
   ];
   treePositions.forEach(([x, z, scale], index) => {
     const tree = createTree(index % 2 ? 0x6a9f82 : COLORS.green);
@@ -293,24 +676,19 @@ function addWorld(scene, places) {
     scene.add(tree);
   });
 
-  const roads = [
-    [[-4.4, 1.2], [-1.3, -0.2]],
-    [[1.2, 0.3], [4.2, -0.45]],
-    [[-0.7, 2.2], [-2.7, 3.15]],
-    [[1.25, 2.45], [2.0, 3.9]],
-  ];
-  roads.forEach(([[x1, z1], [x2, z2]]) => {
-    const dx = x2 - x1;
-    const dz = z2 - z1;
-    const road = box(
-      scene,
-      [Math.hypot(dx, dz), 0.02, 0.18],
-      [(x1 + x2) / 2, 0.02, (z1 + z2) / 2],
-      0xc4bca8,
-      { roughness: 1 },
-    );
-    road.rotation.y = -Math.atan2(dz, dx);
-  });
+  addWildflowers(scene);
+  [
+    [-5.9, 1.8],
+    [-3.6, 1.9],
+    [-1.2, 1.25],
+    [2.0, 0.6],
+    [4.0, 0.0],
+    [5.8, 0.65],
+    [1.55, 3.55],
+  ].forEach(([x, z]) => createLamp(scene, x, z, 0.85));
+
+  createCloud(scene, -5.7, 5.7, -6.4, 1.15);
+  createCloud(scene, 4.8, 6.4, -7.0, 0.9);
 }
 
 function findPlaceId(object) {
@@ -403,6 +781,19 @@ function createWalker() {
   return { group, headGroup, leftArm, rightArm, leftLeg, rightLeg };
 }
 
+const PLACE_ZONES = {
+  home: "life",
+  study: "life",
+  solitude: "life",
+  company: "city",
+  mall: "city",
+  cinema: "city",
+  football: "sport",
+  music: "sport",
+  river: "nature",
+  mountains: "nature",
+};
+
 export async function initLifeMap(container) {
   if (!container || !window.WebGLRenderingContext) return;
   const root = container.closest("[data-life-map]");
@@ -427,30 +818,33 @@ export async function initLifeMap(container) {
     return;
   }
 
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.65));
+  renderer.setPixelRatio(
+    Math.min(window.devicePixelRatio || 1, window.innerWidth < 720 ? 1.35 : 1.6),
+  );
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.18;
+  renderer.toneMappingExposure = 0.98;
   container.prepend(renderer.domElement);
   root.classList.add("is-3d");
 
   const scene = new THREE.Scene();
-  scene.fog = new THREE.FogExp2(0xe7eee7, 0.018);
-  const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 60);
-  const target = new THREE.Vector3(0, 0.35, 0);
-  let azimuth = 0.62;
-  let polar = 0.88;
-  let radius = 20.5;
+  scene.fog = new THREE.Fog(0xcfdbd1, 16, 42);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 60);
+  const target = new THREE.Vector3(0, 0.38, 0);
+  let azimuth = 0.68;
+  let polar = 0.8;
+  let radius = 19.2;
   let userAdjustedView = false;
+  let tourManualUntil = 0;
 
-  scene.add(new THREE.HemisphereLight(0xfff8e9, 0x648074, 2.35));
-  const key = new THREE.DirectionalLight(0xfff7e7, 3.4);
+  scene.add(new THREE.HemisphereLight(0xf3f4e8, 0x4d6255, 2.05));
+  const key = new THREE.DirectionalLight(0xfff2d8, 2.75);
   key.position.set(-5, 10, 7);
   scene.add(key);
-  const fill = new THREE.PointLight(COLORS.mint, 12, 22);
+  const fill = new THREE.PointLight(0xb7d4cf, 8.5, 24);
   fill.position.set(7, 6, 6);
   scene.add(fill);
-  const warm = new THREE.PointLight(COLORS.coral, 8, 16);
+  const warm = new THREE.PointLight(0xd49a68, 7, 18);
   warm.position.set(-7, 3, -2);
   scene.add(warm);
 
@@ -484,8 +878,15 @@ export async function initLifeMap(container) {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "map-label";
-    button.textContent = place.name;
+    button.dataset.zone = PLACE_ZONES[place.id] || "life";
     button.dataset.placeId = place.id;
+    const indexLabel = document.createElement("span");
+    indexLabel.className = "map-label__index";
+    indexLabel.textContent = String(index + 1).padStart(2, "0");
+    const nameLabel = document.createElement("span");
+    nameLabel.className = "map-label__name";
+    nameLabel.textContent = place.name;
+    button.append(indexLabel, nameLabel);
     labelsRoot.append(button);
     button.addEventListener("click", () => selectPlace(place, index));
     return {
@@ -502,6 +903,7 @@ export async function initLifeMap(container) {
   let selectedId = null;
   function selectPlace(place, index) {
     selectedId = place.id;
+    tourManualUntil = 0;
     cardIndex.textContent = `PLACE / ${String(index + 1).padStart(2, "0")}`;
     cardTitle.textContent = place.name;
     cardSubtitle.textContent = place.subtitle;
@@ -534,6 +936,13 @@ export async function initLifeMap(container) {
       target.z + radius * sinPolar * Math.cos(azimuth),
     );
     camera.lookAt(target);
+  }
+
+  function lerpAngle(current, destination, amount) {
+    const delta =
+      THREE.MathUtils.euclideanModulo(destination - current + Math.PI, Math.PI * 2) -
+      Math.PI;
+    return current + delta * amount;
   }
 
   function setWalkerDestination(place) {
@@ -577,11 +986,14 @@ export async function initLifeMap(container) {
     const { width, height } = container.getBoundingClientRect();
     const safeWidth = Math.max(1, width);
     const safeHeight = Math.max(1, height);
+    renderer.setPixelRatio(
+      Math.min(window.devicePixelRatio || 1, safeWidth < 720 ? 1.35 : 1.6),
+    );
     renderer.setSize(safeWidth, safeHeight, false);
     camera.aspect = safeWidth / safeHeight;
     camera.updateProjectionMatrix();
     if (!userAdjustedView) {
-      radius = safeWidth < 520 ? 22.5 : 20.5;
+      radius = safeWidth < 520 ? 20.4 : 19.2;
     }
     updateCamera();
   }
@@ -609,8 +1021,9 @@ export async function initLifeMap(container) {
     previousY = event.clientY;
     moved += Math.abs(dx) + Math.abs(dy);
     userAdjustedView = true;
+    if (tourMode) tourManualUntil = performance.now() + 3200;
     azimuth -= dx * 0.006;
-    polar = THREE.MathUtils.clamp(polar - dy * 0.004, 0.56, 1.18);
+    polar = THREE.MathUtils.clamp(polar - dy * 0.004, tourMode ? 0.82 : 0.56, 1.28);
     updateCamera();
   });
 
@@ -640,7 +1053,12 @@ export async function initLifeMap(container) {
     (event) => {
       event.preventDefault();
       userAdjustedView = true;
-      radius = THREE.MathUtils.clamp(radius + event.deltaY * 0.012, 11.5, 25);
+      if (tourMode) tourManualUntil = performance.now() + 3200;
+      radius = THREE.MathUtils.clamp(
+        radius + event.deltaY * 0.012,
+        tourMode ? 5.4 : 11.5,
+        tourMode ? 12 : 25,
+      );
       updateCamera();
     },
     { passive: false },
@@ -648,19 +1066,22 @@ export async function initLifeMap(container) {
 
   root.querySelector("[data-map-zoom-in]").addEventListener("click", () => {
     userAdjustedView = true;
-    radius = Math.max(11.5, radius - 1.8);
+    if (tourMode) tourManualUntil = performance.now() + 3200;
+    radius = Math.max(tourMode ? 5.4 : 11.5, radius - 1.8);
     updateCamera();
   });
   root.querySelector("[data-map-zoom-out]").addEventListener("click", () => {
     userAdjustedView = true;
-    radius = Math.min(25, radius + 1.8);
+    if (tourMode) tourManualUntil = performance.now() + 3200;
+    radius = Math.min(tourMode ? 12 : 25, radius + 1.8);
     updateCamera();
   });
   root.querySelector("[data-map-reset]").addEventListener("click", () => {
     userAdjustedView = false;
-    azimuth = 0.62;
-    polar = 0.88;
-    radius = container.clientWidth < 520 ? 22.5 : 20.5;
+    azimuth = 0.68;
+    polar = 0.8;
+    radius = container.clientWidth < 520 ? 20.4 : 19.2;
+    tourManualUntil = 0;
     updateCamera();
   });
 
@@ -673,10 +1094,11 @@ export async function initLifeMap(container) {
     document.body.classList.add("map-tour-open");
     enterTourButton.hidden = true;
     exitTourButton.hidden = false;
-    target.lerp(walker.group.position, 0.5);
-    target.y = 0.6;
-    radius = 9.5;
-    polar = 0.96;
+    target.set(walker.group.position.x, 0.7, walker.group.position.z);
+    azimuth = walker.group.rotation.y + Math.PI;
+    radius = container.clientWidth < 520 ? 8.1 : 7.5;
+    polar = 1.16;
+    tourManualUntil = 0;
     userAdjustedView = true;
     updateCamera();
   }
@@ -687,10 +1109,11 @@ export async function initLifeMap(container) {
     document.body.classList.remove("map-tour-open");
     enterTourButton.hidden = false;
     exitTourButton.hidden = true;
-    target.set(0, 0.35, 0);
-    azimuth = 0.62;
-    polar = 0.88;
-    radius = container.clientWidth < 520 ? 22.5 : 20.5;
+    target.set(0, 0.38, 0);
+    azimuth = 0.68;
+    polar = 0.8;
+    radius = container.clientWidth < 520 ? 20.4 : 19.2;
+    tourManualUntil = 0;
     userAdjustedView = false;
     updateCamera();
   }
@@ -726,9 +1149,11 @@ export async function initLifeMap(container) {
   }
 
   let frame = 0;
+  let labelTick = 0;
   let visible = true;
   let elapsed = 0;
   const clock = new THREE.Clock();
+  const tourLookAhead = new THREE.Vector3();
   function render() {
     frame = window.requestAnimationFrame(render);
     if (!visible) return;
@@ -737,18 +1162,21 @@ export async function initLifeMap(container) {
     fill.position.x = 7 + Math.sin(elapsed * 0.3) * 0.5;
     updateWalker(delta, elapsed);
     if (tourMode) {
-      target.lerp(
-        new THREE.Vector3(
-          walker.group.position.x,
-          0.62,
-          walker.group.position.z,
-        ),
-        0.065,
+      const heading = walker.group.rotation.y;
+      if (performance.now() > tourManualUntil) {
+        azimuth = lerpAngle(azimuth, heading + Math.PI, 0.045);
+      }
+      tourLookAhead.set(
+        walker.group.position.x + Math.sin(heading) * 1.35,
+        0.72,
+        walker.group.position.z + Math.cos(heading) * 1.35,
       );
+      target.lerp(tourLookAhead, 0.075);
       updateCamera();
     }
     renderer.render(scene, camera);
-    updateLabels();
+    labelTick += 1;
+    if (labelTick % 2 === 0) updateLabels();
   }
 
   const visibilityObserver = new IntersectionObserver(

@@ -17,7 +17,7 @@
     "target": "#about",
     "position": { "x": 4.7, "z": -0.7 },
     "walkPosition": { "x": 4.1, "z": -0.05 },
-    "labelHeight": 2.9
+    "labelHeight": 3.55
   },
   {
     "id": "football",
@@ -27,7 +27,7 @@
     "target": "#works",
     "position": { "x": 0.2, "z": 4.35 },
     "walkPosition": { "x": 0.2, "z": 3.05 },
-    "labelHeight": 1.25
+    "labelHeight": 1.9
   },
   {
     "id": "mall",
@@ -37,7 +37,7 @@
     "target": "#life",
     "position": { "x": 5.65, "z": 2.05 },
     "walkPosition": { "x": 5.0, "z": 2.75 },
-    "labelHeight": 1.75
+    "labelHeight": 2
   },
   {
     "id": "cinema",
@@ -47,7 +47,7 @@
     "target": "#works",
     "position": { "x": 2.5, "z": 4.5 },
     "walkPosition": { "x": 2.5, "z": 3.8 },
-    "labelHeight": 1.7
+    "labelHeight": 1.95
   },
   {
     "id": "music",
@@ -57,7 +57,7 @@
     "target": "#community",
     "position": { "x": -3.25, "z": 3.75 },
     "walkPosition": { "x": -3.1, "z": 4.45 },
-    "labelHeight": 1.65
+    "labelHeight": 1.9
   },
   {
     "id": "study",
@@ -67,7 +67,7 @@
     "target": "#about",
     "position": { "x": -1.55, "z": -1.25 },
     "walkPosition": { "x": -1.55, "z": -0.55 },
-    "labelHeight": 1.55
+    "labelHeight": 1.9
   },
   {
     "id": "solitude",
@@ -77,7 +77,7 @@
     "target": "#about",
     "position": { "x": -5.8, "z": 4.4 },
     "walkPosition": { "x": -5.3, "z": 3.75 },
-    "labelHeight": 2.05
+    "labelHeight": 2.2
   },
   {
     "id": "river",
@@ -97,6 +97,6 @@
     "target": "#life",
     "position": { "x": 5.4, "z": -5.15 },
     "walkPosition": { "x": 5.2, "z": -4.1 },
-    "labelHeight": 3.25
+    "labelHeight": 3.8
   }
 ]
