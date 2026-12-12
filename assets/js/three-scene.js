@@ -1273,6 +1273,291 @@ function createPlanetStars(parent) {
   return stars;
 }
 
+function createInteriorShell(group, floorColor, wallColor) {
+  box(group, [9, 0.16, 6.2], [0, 0.02, 0], floorColor, { roughness: 0.92 });
+  box(group, [9, 3.8, 0.16], [0, 1.9, -3.05], wallColor, { roughness: 0.94 });
+  box(group, [0.16, 3.8, 6.1], [-4.45, 1.9, 0], wallColor, { roughness: 0.94 });
+  box(group, [0.16, 3.8, 6.1], [4.45, 1.9, 0], wallColor, { roughness: 0.94 });
+  box(group, [9, 0.1, 0.1], [0, 0.1, -2.94], 0xf1eee5);
+  box(group, [0.1, 0.1, 5.9], [-4.32, 0.1, 0], 0xf1eee5);
+  box(group, [0.1, 0.1, 5.9], [4.32, 0.1, 0], 0xf1eee5);
+}
+
+function addRoomWindow(group, x, y, z, width, height, options = {}) {
+  const pane = box(
+    group,
+    [width, height, 0.045],
+    [x, y, z],
+    0x8ee7ff,
+    {
+      roughness: 0.18,
+      metalness: 0.05,
+      emissive: 0x7bdfff,
+      emissiveIntensity: 0.16,
+    },
+  );
+  pane.userData.noOutline = true;
+  const frame = options.dark ? 0x30414a : 0xf2eee2;
+  for (const offsetY of [-height / 2, height / 2]) {
+    box(group, [width + 0.12, 0.07, 0.08], [x, y + offsetY, z + 0.02], frame);
+  }
+  for (const offsetX of [-width / 2, width / 2]) {
+    box(group, [0.07, height, 0.08], [x + offsetX, y, z + 0.02], frame);
+  }
+  box(group, [0.05, height, 0.06], [x, y, z + 0.04], frame);
+  box(group, [width, 0.045, 0.06], [x, y, z + 0.04], frame);
+  if (options.curtains !== false) {
+    for (const side of [-1, 1]) {
+      const curtain = box(
+        group,
+        [0.24, height + 0.16, 0.1],
+        [x + side * (width / 2 + 0.14), y, z + 0.1],
+        options.curtainColor || 0xffd98d,
+        { roughness: 0.96 },
+      );
+      curtain.scale.y = 0.98;
+    }
+  }
+  return pane;
+}
+
+function createHomeInterior() {
+  const group = new THREE.Group();
+  createInteriorShell(group, 0xc89f72, 0xfff0cf);
+  addRoomWindow(group, 0.55, 2.05, -2.94, 2.25, 1.32, {
+    curtainColor: 0x86dfce,
+  });
+
+  box(group, [2.25, 0.34, 2.55], [-2.72, 0.26, -0.45], 0xe8ddca);
+  box(group, [2.1, 0.25, 2.4], [-2.72, 0.53, -0.43], 0xf9f3e6);
+  box(group, [2.26, 0.82, 0.13], [-2.72, 0.72, -1.68], 0x5b6e7a);
+  box(group, [2.08, 0.09, 1.15], [-2.72, 0.68, 0.2], 0x7daec9);
+  for (const x of [-3.15, -2.3]) {
+    const pillow = box(group, [0.65, 0.16, 0.42], [x, 0.7, -1.3], 0xfff1d2);
+    pillow.rotation.x = -0.12;
+  }
+
+  box(group, [0.1, 2.35, 1.9], [-1.48, 1.2, -2.04], 0xd8e9e8);
+  const toiletBase = mesh(new THREE.CylinderGeometry(0.27, 0.31, 0.38, 18), 0xf7f7f3);
+  toiletBase.position.set(-3.36, 0.25, -2.28);
+  group.add(toiletBase);
+  box(group, [0.54, 0.55, 0.28], [-3.36, 0.61, -2.62], 0xf3f3ef);
+  const basin = mesh(new THREE.CylinderGeometry(0.24, 0.2, 0.13, 18), 0xffffff);
+  basin.position.set(-2.45, 0.86, -2.5);
+  group.add(basin);
+  box(group, [0.4, 0.7, 0.32], [-2.45, 0.45, -2.55], 0xb5d7de);
+  box(group, [0.46, 0.62, 0.04], [-2.45, 1.32, -2.94], 0xbdeaf4, {
+    metalness: 0.25,
+    roughness: 0.18,
+  });
+
+  box(group, [2.7, 0.82, 0.65], [2.35, 0.48, -2.48], 0xd7e4dc);
+  box(group, [2.72, 0.1, 0.7], [2.35, 0.94, -2.48], 0x5c7380);
+  box(group, [0.72, 2.2, 0.78], [3.86, 1.13, -2.2], 0xdce8e8);
+  box(group, [0.66, 0.08, 0.6], [2.05, 1, -2.47], 0x26343c);
+  for (const x of [1.75, 2.05, 2.35]) {
+    cylinder(group, 0.07, 0.025, [x, 1.055, -2.47], 0x9da7aa, 12);
+  }
+  box(group, [2.55, 0.58, 0.28], [2.35, 1.77, -2.88], 0xc7d9d0);
+  box(group, [0.9, 0.06, 0.42], [2.35, 1.01, -2.28], 0xbdced2);
+
+  const coffeeTop = mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.09, 28), 0xb8764e);
+  coffeeTop.position.set(1.28, 0.72, 0.45);
+  group.add(coffeeTop);
+  cylinder(group, 0.08, 0.62, [1.28, 0.39, 0.45], 0x665046, 12);
+  for (const [x, z, rotation] of [
+    [0.48, 0.4, Math.PI / 2],
+    [2.08, 0.4, -Math.PI / 2],
+  ]) {
+    box(group, [0.48, 0.09, 0.48], [x, 0.42, z], 0x6a8894);
+    box(group, [0.09, 0.72, 0.09], [x, 0.74, z - 0.17], 0x6a8894);
+    const seat = box(group, [0.52, 0.08, 0.52], [x, 0.46, z], 0x9cc6c1);
+    seat.rotation.y = rotation;
+  }
+
+  const quietChair = box(group, [1.15, 0.32, 0.95], [-0.05, 0.35, -0.72], 0xf0c878);
+  quietChair.rotation.y = -0.08;
+  box(group, [1.13, 0.72, 0.18], [-0.05, 0.78, -1.16], 0xe9b65e);
+  for (const x of [-0.45, 0.35]) {
+    box(group, [0.13, 0.34, 0.13], [x, 0.15, -0.72], 0x7b6653);
+  }
+  cylinder(group, 0.17, 0.42, [0.83, 0.24, -1.02], 0x9c7255, 12);
+  const plant = mesh(new THREE.IcosahedronGeometry(0.38, 1), COLORS.green);
+  plant.position.set(0.83, 0.72, -1.02);
+  group.add(plant);
+
+  const rug = box(group, [3.1, 0.025, 1.5], [1.35, 0.105, 0.35], 0xf3a889);
+  rug.material.transparent = true;
+  rug.material.opacity = 0.72;
+  return {
+    group,
+    labels: [
+      ["卧室", -2.7, 1.15, -0.4],
+      ["卫生间", -3.0, 2.05, -2.2],
+      ["厨房", 2.5, 1.75, -2.28],
+      ["咖啡桌", 1.3, 1.12, 0.42],
+      ["安静坐处", -0.05, 1.32, -0.8],
+    ],
+  };
+}
+
+function createStudyInterior() {
+  const group = new THREE.Group();
+  createInteriorShell(group, 0xa77c58, 0xf4e4c9);
+  addRoomWindow(group, 2.35, 1.95, -2.94, 2.45, 1.55, {
+    curtainColor: 0xffc76e,
+  });
+
+  for (const shelfY of [0.62, 1.12, 1.62, 2.12]) {
+    box(group, [3.1, 0.1, 0.46], [-2.2, shelfY, -2.72], 0x6a5341);
+  }
+  box(group, [0.13, 2.55, 0.5], [-3.72, 1.35, -2.72], 0x6a5341);
+  box(group, [0.13, 2.55, 0.5], [-0.68, 1.35, -2.72], 0x6a5341);
+  const bookColors = [0xff765f, 0xffd45c, 0x67d9c1, 0x5aa9df, 0xb8a0ff, 0xf3eee2];
+  for (let row = 0; row < 4; row += 1) {
+    for (let index = 0; index < 16; index += 1) {
+      box(
+        group,
+        [0.1 + (index % 2) * 0.025, 0.25 + (index % 3) * 0.06, 0.3],
+        [-3.5 + index * 0.18, 0.83 + row * 0.5, -2.42],
+        bookColors[(index + row) % bookColors.length],
+      );
+    }
+  }
+
+  box(group, [3.25, 0.13, 1.28], [0.78, 0.87, -0.25], 0x8d6547);
+  for (const [x, z] of [[-0.58, -0.6], [2.15, -0.6], [-0.58, 0.12], [2.15, 0.12]]) {
+    box(group, [0.14, 0.76, 0.14], [x, 0.45, z], 0x5c493c);
+  }
+  box(group, [0.82, 0.06, 0.5], [0.45, 0.99, -0.35], 0xe8ece7);
+  box(group, [0.58, 0.38, 0.045], [0.45, 1.24, -0.54], 0x4b6170);
+  box(group, [0.34, 0.24, 0.04], [1.55, 1.02, -0.2], 0xfff6dd);
+  const lamp = mesh(new THREE.ConeGeometry(0.22, 0.23, 14), 0xffd76d, {
+    emissive: 0xffd76d,
+    emissiveIntensity: 0.22,
+  });
+  lamp.position.set(2.0, 1.28, -0.45);
+  group.add(lamp);
+  cylinder(group, 0.025, 0.45, [2.0, 1.02, -0.45], 0x5c5f5d, 8);
+
+  box(group, [0.92, 0.13, 0.86], [0.76, 0.52, 0.64], 0x5b7e88);
+  box(group, [0.92, 0.72, 0.14], [0.76, 0.89, 0.97], 0x4f707a);
+  for (const x of [0.36, 1.16]) {
+    box(group, [0.1, 0.44, 0.1], [x, 0.27, 0.64], 0x4d4a43);
+  }
+  box(group, [3.3, 0.025, 1.8], [0.7, 0.105, 0.15], 0x78c6ba);
+  return {
+    group,
+    labels: [
+      ["整墙书架", -2.18, 2.3, -2.42],
+      ["大书桌", 0.75, 1.25, -0.22],
+      ["阅读椅", 0.76, 1.4, 0.65],
+      ["大窗", 2.35, 2.25, -2.7],
+    ],
+  };
+}
+
+function createMusicInterior() {
+  const group = new THREE.Group();
+  createInteriorShell(group, 0x8b684d, 0xaedfd9);
+
+  box(group, [2.75, 0.78, 0.72], [0, 0.5, -2.3], 0x81553e);
+  box(group, [2.82, 0.1, 0.78], [0, 0.94, -2.3], 0x4c4039);
+  const platter = mesh(new THREE.CylinderGeometry(0.48, 0.48, 0.045, 36), 0x26282b);
+  platter.position.set(-0.48, 1.03, -2.25);
+  group.add(platter);
+  const record = mesh(new THREE.CylinderGeometry(0.39, 0.39, 0.025, 36), 0x111315);
+  record.position.set(-0.48, 1.07, -2.25);
+  group.add(record);
+  cylinder(group, 0.055, 0.04, [-0.48, 1.1, -2.25], 0xff735f, 16);
+  box(group, [0.05, 0.13, 0.5], [0.26, 1.1, -2.27], 0xc8c9c5);
+  box(group, [0.46, 0.46, 0.36], [1.16, 0.64, -2.24], 0x2f3941);
+  box(group, [0.32, 0.32, 0.035], [1.16, 0.64, -2.04], 0xffd45c);
+
+  for (const x of [-1.82, 1.82]) {
+    box(group, [0.65, 1.05, 0.55], [x, 0.57, -2.3], 0x283844);
+    for (const y of [0.32, 0.58, 0.84]) {
+      cylinder(group, 0.18, 0.025, [x, y, -2.01], 0x526777, 18);
+    }
+  }
+
+  for (const [z, color, rotation] of [
+    [-1.25, 0xff765f, -0.08],
+    [0.1, 0xffd45c, 0.02],
+    [1.42, 0x62dbc0, 0.08],
+  ]) {
+    const guitar = new THREE.Group();
+    const body = mesh(new THREE.SphereGeometry(0.38, 20, 14), color);
+    body.scale.set(0.78, 1.12, 0.28);
+    guitar.add(body);
+    const neck = box(guitar, [0.1, 0.92, 0.09], [0, 0.72, 0], 0x594132);
+    neck.rotation.z = rotation;
+    const hole = mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.02, 18), 0x352820);
+    hole.rotation.x = Math.PI / 2;
+    hole.position.z = 0.13;
+    guitar.add(hole);
+    guitar.position.set(-4.18, 1.08, z);
+    guitar.rotation.y = Math.PI / 2;
+    group.add(guitar);
+  }
+
+  const stand = new THREE.Group();
+  cylinder(stand, 0.035, 1.15, [0, 0.58, 0], 0x4e5557, 8);
+  for (const x of [-0.34, 0.34]) {
+    box(stand, [0.045, 0.75, 0.045], [x, 0.37, 0], 0x4e5557);
+  }
+  const sheetBoard = box(stand, [1.05, 0.72, 0.06], [0, 1.15, 0], 0xfff5da);
+  sheetBoard.rotation.x = -0.18;
+  for (const x of [-0.25, 0, 0.25]) {
+    box(stand, [0.012, 0.46, 0.012], [x, 1.17, 0.045], 0x7c7164);
+  }
+  stand.position.set(-0.55, 0.08, 0.3);
+  group.add(stand);
+
+  const stool = mesh(new THREE.CylinderGeometry(0.43, 0.39, 0.18, 24), 0xffc663);
+  stool.position.set(1.05, 0.58, 0.55);
+  group.add(stool);
+  for (const x of [0.78, 1.32]) {
+    for (const z of [0.33, 0.77]) {
+      cylinder(group, 0.035, 0.5, [x, 0.28, z], 0x5c4d43, 8);
+    }
+  }
+  box(group, [3.6, 0.025, 2.4], [0.4, 0.105, 0.55], 0xd88c67, {
+    transparent: true,
+    opacity: 0.72,
+  });
+  addRoomWindow(group, 2.55, 2.0, -2.94, 1.9, 1.35, {
+    curtains: false,
+    dark: true,
+  });
+  group.userData.record = record;
+  return {
+    group,
+    labels: [
+      ["唱片机", -0.3, 1.33, -2.18],
+      ["音箱", 1.82, 1.35, -2.16],
+      ["吉他墙", -3.78, 1.95, 0.1],
+      ["琴谱架", -0.55, 1.65, 0.3],
+      ["练琴凳", 1.05, 1.05, 0.55],
+    ],
+  };
+}
+
+function createInteriorWorld() {
+  const root = new THREE.Group();
+  const rooms = {
+    home: createHomeInterior(),
+    study: createStudyInterior(),
+    music: createMusicInterior(),
+  };
+  for (const room of Object.values(rooms)) {
+    room.group.visible = false;
+    root.add(room.group);
+  }
+  root.visible = false;
+  return { root, rooms };
+}
+
 function createFloatingShard(parent, position, scale, color) {
   const shard = new THREE.Group();
   const top = mesh(new THREE.CylinderGeometry(0.56, 0.4, 0.14, 7), color, {
@@ -1492,6 +1777,8 @@ export async function initLifeMap(container, options = {}) {
   const obstacles = addWorld(worldRoot, places);
   const planet = createPlanet(places);
   scene.add(planet.group);
+  const interior = createInteriorWorld();
+  scene.add(interior.root);
 
   const walker = createWalker();
   worldRoot.add(walker.group);
@@ -1529,6 +1816,19 @@ export async function initLifeMap(container, options = {}) {
   const avatarSpeech = root.querySelector("[data-avatar-speech]");
   const avatarSpeechText = root.querySelector("[data-avatar-speech-text]");
   const avatarAction = root.querySelector("[data-avatar-action]");
+  const interiorLabelsRoot = root.querySelector("[data-interior-labels]");
+  const roomEntryButton = root.querySelector("[data-map-interior]");
+  const recordPlayer = root.querySelector("[data-record-player]");
+  const recordTitle = root.querySelector("[data-record-title]");
+  const recordSubtitle = root.querySelector("[data-record-subtitle]");
+  const recordList = root.querySelector("[data-record-list]");
+  const musicAudio = root.querySelector("[data-music-audio]");
+  const modeLabel = root.querySelector("[data-map-mode-label]");
+  const mapInstructions = root.querySelector("[data-map-instructions]");
+  let interiorPlaceId = null;
+  let interiorLabelEntries = [];
+  let recordTracks = [];
+  let activeRecordUrl = "";
   let collectionsRequest = 0;
 
   const labelEntries = places.map((place, index) => {
@@ -1611,6 +1911,148 @@ export async function initLifeMap(container, options = {}) {
       updateCamera();
     }
   }
+
+  const BUILTIN_RECORDS = [
+    {
+      id: "builtin-morning",
+      title: "Morning Window",
+      subtitle: "原创环境音乐 · 清晨",
+      audio_url: "./media/music/morning-window.wav",
+    },
+    {
+      id: "builtin-night",
+      title: "Night Strings",
+      subtitle: "原创环境音乐 · 夜晚",
+      audio_url: "./media/music/night-strings.wav",
+    },
+    {
+      id: "builtin-weekend",
+      title: "Weekend Drive",
+      subtitle: "原创环境音乐 · 周末",
+      audio_url: "./media/music/weekend-drive.wav",
+    },
+  ];
+
+  function setRecordPlayingState(track) {
+    if (!recordPlayer) return;
+    recordPlayer.classList.toggle(
+      "is-playing",
+      Boolean(track) && Boolean(musicAudio) && !musicAudio.paused,
+    );
+    recordList?.querySelectorAll("[data-record-id]").forEach((button) => {
+      button.classList.toggle("is-active", button.dataset.recordId === track?.id);
+    });
+  }
+
+  function playRecord(track) {
+    if (!musicAudio || !track?.audio_url) return;
+    if (activeRecordUrl === track.audio_url && !musicAudio.paused) {
+      musicAudio.pause();
+      setRecordPlayingState(track);
+      return;
+    }
+    activeRecordUrl = track.audio_url;
+    musicAudio.src = track.audio_url;
+    if (recordTitle) recordTitle.textContent = track.title;
+    if (recordSubtitle) {
+      recordSubtitle.textContent = track.subtitle || "原创环境音乐";
+    }
+    musicAudio.play().then(
+      () => setRecordPlayingState(track),
+      () => setRecordPlayingState(null),
+    );
+  }
+
+  function renderRecords(tracks) {
+    if (!recordList) return;
+    recordList.replaceChildren();
+    for (const track of tracks) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.dataset.recordId = track.id;
+      button.className = "record-player__track";
+      const icon = document.createElement("span");
+      icon.className = "record-player__track-icon";
+      icon.textContent = "▶";
+      const copy = document.createElement("span");
+      const title = document.createElement("strong");
+      const subtitle = document.createElement("small");
+      title.textContent = track.title;
+      subtitle.textContent = track.subtitle || "歌单";
+      copy.append(title, subtitle);
+      button.append(icon, copy);
+      button.addEventListener("click", () => playRecord(track));
+      recordList.append(button);
+    }
+  }
+
+  async function prepareRecordPlayer(placeId) {
+    if (!recordPlayer) return;
+    const isMusicRoom = viewMode === "interior" && placeId === "music";
+    recordPlayer.hidden = !isMusicRoom;
+    if (!isMusicRoom) {
+      musicAudio?.pause();
+      return;
+    }
+    let userTracks = [];
+    try {
+      const store = getStore();
+      const items = store?.getPlaceItems
+        ? await store.getPlaceItems("music")
+        : [];
+      userTracks = (items || [])
+        .filter((item) => item.audio_url)
+        .map((item) => ({
+          id: item.id,
+          title: item.title,
+          subtitle: item.subtitle || "我的歌单",
+          audio_url: item.audio_url,
+        }));
+    } catch (error) {
+      console.warn("唱片机歌单读取失败", error);
+    }
+    recordTracks = [...userTracks, ...BUILTIN_RECORDS];
+    if (recordTitle) recordTitle.textContent = "选择一张唱片";
+    if (recordSubtitle) recordSubtitle.textContent = "原创环境音乐 · 可随时暂停";
+    renderRecords(recordTracks);
+    setRecordPlayingState(null);
+  }
+
+  function renderInteriorLabels(placeId) {
+    if (!interiorLabelsRoot) return;
+    const room = interior.rooms[placeId];
+    interiorLabelEntries = (room?.labels || []).map(([text, x, y, z]) => {
+      const label = document.createElement("span");
+      label.className = "interior-label";
+      label.textContent = text;
+      interiorLabelsRoot.append(label);
+      return { node: label, world: new THREE.Vector3(x, y, z) };
+    });
+    interiorLabelsRoot.hidden = !room;
+  }
+
+  function clearInteriorLabels() {
+    interiorLabelEntries = [];
+    if (interiorLabelsRoot) {
+      interiorLabelsRoot.hidden = true;
+      interiorLabelsRoot.replaceChildren();
+    }
+  }
+
+  musicAudio?.addEventListener("play", () => {
+    const active = recordList?.querySelector(".record-player__track.is-active");
+    if (active) {
+      const track = recordTracks.find((item) => item.id === active.dataset.recordId);
+      setRecordPlayingState(track);
+    }
+  });
+  musicAudio?.addEventListener("pause", () => {
+    const active = recordList?.querySelector(".record-player__track.is-active");
+    if (active) {
+      const track = recordTracks.find((item) => item.id === active.dataset.recordId);
+      setRecordPlayingState(track || null);
+    }
+  });
 
   function createCollectionGroup(label, items) {
     const section = document.createElement("section");
@@ -1709,6 +2151,9 @@ export async function initLifeMap(container, options = {}) {
     cardDescription.textContent = place.description;
     cardLink.href = place.target || "#life";
     card.classList.add("is-visible");
+    if (roomEntryButton) {
+      roomEntryButton.hidden = !interior.rooms[place.id];
+    }
     selectionRing.position.set(place.position.x, 0.16, place.position.z);
     selectionRing.visible = true;
     setWalkerDestination(place);
@@ -1731,6 +2176,7 @@ export async function initLifeMap(container, options = {}) {
       collectionsRoot.hidden = true;
       collectionsRoot.replaceChildren();
     }
+    if (roomEntryButton) roomEntryButton.hidden = true;
     labelEntries.forEach((entry) => entry.button.classList.remove("is-active"));
   });
 
@@ -1747,13 +2193,25 @@ export async function initLifeMap(container, options = {}) {
   function setViewMode(mode, focusPlace = null) {
     viewMode = mode;
     const isPlanet = mode === "planet";
+    const isInterior = mode === "interior";
     planet.group.visible = isPlanet;
-    worldRoot.visible = !isPlanet;
-    selectionRing.visible = !isPlanet && Boolean(selectedId);
+    worldRoot.visible = !isPlanet && !isInterior;
+    interior.root.visible = isInterior;
+    if (isInterior) {
+      interiorPlaceId = focusPlace?.id || interiorPlaceId;
+      for (const [placeId, room] of Object.entries(interior.rooms)) {
+        room.group.visible = placeId === interiorPlaceId;
+      }
+    } else {
+      for (const room of Object.values(interior.rooms)) room.group.visible = false;
+    }
+    selectionRing.visible = !isPlanet && !isInterior && Boolean(selectedId);
     root.classList.toggle("is-planet-view", isPlanet);
-    root.classList.toggle("is-local-view", !isPlanet);
+    root.classList.toggle("is-local-view", !isPlanet && !isInterior);
+    root.classList.toggle("is-interior-view", isInterior);
     tourManualUntil = 0;
     if (isPlanet) {
+      camera.fov = 38;
       target.set(0, planet.baseY, 0);
       azimuth = 0.68;
       polar = 0.92;
@@ -1766,7 +2224,37 @@ export async function initLifeMap(container, options = {}) {
       rim.intensity = 2.2;
       if (avatarAction) avatarAction.hidden = true;
       if (avatarSpeech) avatarSpeech.hidden = true;
+      if (recordPlayer) recordPlayer.hidden = true;
+      musicAudio?.pause();
+      clearInteriorLabels();
+      enterTourButton.hidden = false;
+      exitTourButton.hidden = true;
+      if (modeLabel) modeLabel.textContent = "PRIVATE PLANET / 3D";
+      if (mapInstructions) mapInstructions.textContent = "拖动环绕 · 选择一个地点进入街区";
+      root.querySelector("[data-map-reset]").textContent = "星球总览";
+    } else if (isInterior) {
+      camera.fov = 48;
+      target.set(0, 1.65, 0);
+      azimuth = 0;
+      polar = 1.24;
+      radius = container.clientWidth < 520 ? 14.7 : 12.6;
+      userAdjustedView = true;
+      hemisphere.intensity = 2.15;
+      key.intensity = 3.1;
+      fill.intensity = 7;
+      warm.intensity = 6;
+      rim.intensity = 1.2;
+      if (avatarAction) avatarAction.hidden = true;
+      if (avatarSpeech) avatarSpeech.hidden = true;
+      enterTourButton.hidden = true;
+      exitTourButton.hidden = true;
+      renderInteriorLabels(interiorPlaceId);
+      prepareRecordPlayer(interiorPlaceId);
+      if (modeLabel) modeLabel.textContent = `${interiorPlaceId.toUpperCase()} / INTERIOR`;
+      if (mapInstructions) mapInstructions.textContent = "拖动环顾 · 滚轮缩放 · 返回街区";
+      root.querySelector("[data-map-reset]").textContent = "返回街区";
     } else {
+      camera.fov = 38;
       target.set(
         focusPlace?.position.x || 0,
         focusPlace ? 0.55 : 0.38,
@@ -1784,8 +2272,25 @@ export async function initLifeMap(container, options = {}) {
       warm.intensity = 6.8;
       rim.intensity = 1.2;
       if (avatarAction) avatarAction.hidden = false;
+      if (recordPlayer) recordPlayer.hidden = true;
+      musicAudio?.pause();
+      clearInteriorLabels();
+      enterTourButton.hidden = false;
+      exitTourButton.hidden = true;
+      if (modeLabel) modeLabel.textContent = "LIFE MAP / 3D";
+      if (mapInstructions) mapInstructions.textContent = "拖动环绕 · 选择地点或跟随人物游览";
+      root.querySelector("[data-map-reset]").textContent = "星球总览";
     }
+    camera.updateProjectionMatrix();
     updateCamera();
+  }
+
+  function openInterior(place) {
+    if (!place || !interior.rooms[place.id]) return;
+    setViewMode("interior", place);
+    selectionRing.visible = false;
+    card.classList.remove("is-visible");
+    if (roomEntryButton) roomEntryButton.hidden = true;
   }
 
   function lerpAngle(current, destination, amount) {
@@ -1920,8 +2425,13 @@ export async function initLifeMap(container, options = {}) {
     moved += Math.abs(dx) + Math.abs(dy);
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
-    azimuth -= dx * 0.006;
-    polar = THREE.MathUtils.clamp(polar - dy * 0.004, tourMode ? 0.82 : 0.56, 1.28);
+    if (viewMode === "interior") {
+      azimuth = THREE.MathUtils.clamp(azimuth - dx * 0.0045, -0.58, 0.58);
+      polar = THREE.MathUtils.clamp(polar - dy * 0.0035, 1.08, 1.34);
+    } else {
+      azimuth -= dx * 0.006;
+      polar = THREE.MathUtils.clamp(polar - dy * 0.004, tourMode ? 0.82 : 0.56, 1.28);
+    }
     updateCamera();
   });
 
@@ -1959,8 +2469,8 @@ export async function initLifeMap(container, options = {}) {
       if (tourMode) tourManualUntil = performance.now() + 3200;
       radius = THREE.MathUtils.clamp(
         radius + event.deltaY * 0.012,
-        tourMode ? 5.4 : viewMode === "planet" ? 14 : 11.5,
-        tourMode ? 12 : viewMode === "planet" ? 28 : 25,
+        tourMode ? 5.4 : viewMode === "interior" ? 7.5 : viewMode === "planet" ? 14 : 11.5,
+        tourMode ? 12 : viewMode === "interior" ? 18 : viewMode === "planet" ? 28 : 25,
       );
       updateCamera();
     },
@@ -1971,7 +2481,7 @@ export async function initLifeMap(container, options = {}) {
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
     radius = Math.max(
-      tourMode ? 5.4 : viewMode === "planet" ? 14 : 11.5,
+      tourMode ? 5.4 : viewMode === "interior" ? 7.5 : viewMode === "planet" ? 14 : 11.5,
       radius - 1.8,
     );
     updateCamera();
@@ -1980,13 +2490,22 @@ export async function initLifeMap(container, options = {}) {
     userAdjustedView = true;
     if (tourMode) tourManualUntil = performance.now() + 3200;
     radius = Math.min(
-      tourMode ? 12 : viewMode === "planet" ? 28 : 25,
+      tourMode ? 12 : viewMode === "interior" ? 18 : viewMode === "planet" ? 28 : 25,
       radius + 1.8,
     );
     updateCamera();
   });
   root.querySelector("[data-map-reset]").addEventListener("click", () => {
     if (tourMode) exitTourMode();
+    if (viewMode === "interior") {
+      const place = places.find((item) => item.id === interiorPlaceId);
+      if (place) {
+        setViewMode("local", place);
+        card.classList.add("is-visible");
+        if (roomEntryButton) roomEntryButton.hidden = false;
+      }
+      return;
+    }
     card.classList.remove("is-visible");
     selectionRing.visible = false;
     selectedId = null;
@@ -2026,6 +2545,14 @@ export async function initLifeMap(container, options = {}) {
   enterTourButton.addEventListener("click", enterTourMode);
   exitTourButton.addEventListener("click", exitTourMode);
   if (avatarAction) avatarAction.addEventListener("click", greetWalker);
+  if (roomEntryButton) {
+    roomEntryButton.addEventListener("click", () => {
+      const place = places.find((item) => item.id === selectedId);
+      if (!place || !interior.rooms[place.id]) return;
+      card.classList.remove("is-visible");
+      openInterior(place);
+    });
+  }
   window.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && tourMode) exitTourMode();
   });
@@ -2038,6 +2565,30 @@ export async function initLifeMap(container, options = {}) {
   function updateLabels() {
     const width = container.clientWidth;
     const height = container.clientHeight;
+    if (viewMode === "interior") {
+      labelEntries.forEach((entry) => {
+        entry.button.hidden = true;
+      });
+      if (interiorLabelsRoot) interiorLabelsRoot.hidden = false;
+      for (const entry of interiorLabelEntries) {
+        projected.copy(entry.world).project(camera);
+        const inside = projected.z < 1;
+        entry.node.hidden = !inside;
+        if (!inside) continue;
+        entry.node.style.left = `${THREE.MathUtils.clamp(
+          (projected.x * 0.5 + 0.5) * width,
+          45,
+          width - 45,
+        )}px`;
+        entry.node.style.top = `${THREE.MathUtils.clamp(
+          (-projected.y * 0.5 + 0.5) * height,
+          42,
+          height - 44,
+        )}px`;
+      }
+      return;
+    }
+    if (interiorLabelsRoot) interiorLabelsRoot.hidden = true;
     if (viewMode === "planet") planet.group.getWorldPosition(planetCenter);
     labelEntries.forEach((entry) => {
       let visible;
@@ -2070,7 +2621,7 @@ export async function initLifeMap(container, options = {}) {
       entry.button.style.left = `${x}px`;
       entry.button.style.top = `${y}px`;
     });
-    if (avatarSpeech && !avatarSpeech.hidden && viewMode !== "planet") {
+    if (avatarSpeech && !avatarSpeech.hidden && viewMode === "local") {
       walker.headGroup.getWorldPosition(avatarSpeechAnchor);
       avatarSpeechAnchor.y += 0.42;
       projected.copy(avatarSpeechAnchor).project(camera);
@@ -2097,6 +2648,14 @@ export async function initLifeMap(container, options = {}) {
     if (viewMode === "planet") {
       if (!dragging && !userAdjustedView) planet.group.rotation.y += delta * 0.055;
       planet.group.position.y = planet.baseY + Math.sin(elapsed * 0.72) * 0.055;
+    }
+    if (
+      viewMode === "interior" &&
+      interiorPlaceId === "music" &&
+      musicAudio &&
+      !musicAudio.paused
+    ) {
+      interior.rooms.music.group.userData.record.rotation.y += delta * 3.8;
     }
     if (tourMode) {
       const heading = walker.group.rotation.y;

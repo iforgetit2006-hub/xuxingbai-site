@@ -61,12 +61,16 @@ create table if not exists public.place_items (
   subtitle text not null default '' check (char_length(subtitle) <= 160),
   description text not null default '' check (char_length(description) <= 1000),
   link_url text,
+  audio_url text,
   sort_order integer not null default 0,
   is_published boolean not null default true,
   created_by uuid references auth.users(id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.place_items
+  add column if not exists audio_url text;
 
 create index if not exists life_posts_created_at_idx
   on public.life_posts (created_at desc);

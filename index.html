@@ -117,14 +117,25 @@
             </div>
           </div>
           <div class="life-map__labels" data-map-labels></div>
+          <div class="life-map__interior-labels" data-interior-labels></div>
           <div class="life-map__avatar-speech" data-avatar-speech hidden aria-live="polite">
             <strong>阿衡</strong>
             <span data-avatar-speech-text></span>
           </div>
+          <aside class="life-map__record-player" data-record-player hidden>
+            <div class="record-player__head">
+              <span>RECORD PLAYER</span>
+              <i class="record-player__levels" aria-hidden="true"><b></b><b></b><b></b><b></b></i>
+            </div>
+            <strong data-record-title>选择一张唱片</strong>
+            <p data-record-subtitle>原创环境音乐</p>
+            <div class="record-player__list" data-record-list></div>
+            <audio data-music-audio preload="metadata" loop></audio>
+          </aside>
 
           <div class="life-map__topbar">
-            <span><i class="status-dot" aria-hidden="true"></i> PRIVATE PLANET / 3D</span>
-            <span>拖动环绕 · 选择一个地点进入街区</span>
+            <span><i class="status-dot" aria-hidden="true"></i> <b data-map-mode-label>PRIVATE PLANET / 3D</b></span>
+            <span data-map-instructions>拖动环绕 · 选择一个地点进入街区</span>
           </div>
 
           <button class="life-map__enter-tour" type="button" data-map-tour>
@@ -155,6 +166,10 @@
             <p class="life-map__subtitle" data-map-place-subtitle></p>
             <p data-map-place-description></p>
             <div class="life-map__collections" data-map-place-collections hidden></div>
+            <button class="life-map__room-entry" type="button" data-map-interior hidden>
+              进入房间
+              <span aria-hidden="true">↗</span>
+            </button>
             <a class="text-link" data-map-place-link href="#life">
               查看相关记录
               <span aria-hidden="true">→</span>

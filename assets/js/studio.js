@@ -25,6 +25,7 @@ const itemForm = document.querySelector("[data-item-form]");
 const placeSelect = itemForm.elements.placeId;
 const titleLabel = document.querySelector("[data-field-title-label]");
 const subtitleLabel = document.querySelector("[data-field-subtitle-label]");
+const audioField = document.querySelector("[data-audio-field]");
 const editorTitle = document.querySelector("[data-editor-title]");
 const libraryTitle = document.querySelector("[data-library-title]");
 const formMessage = document.querySelector("[data-studio-form-message]");
@@ -54,6 +55,7 @@ function updateModuleLabels() {
   titleLabel.textContent = module.titleLabel;
   subtitleLabel.textContent = module.subtitleLabel;
   libraryTitle.textContent = module.label;
+  if (audioField) audioField.hidden = placeSelect.value !== "music";
 }
 
 function resetForm() {
@@ -160,6 +162,7 @@ function startEdit(item) {
   itemForm.elements.subtitle.value = item.subtitle || "";
   itemForm.elements.description.value = item.description || "";
   itemForm.elements.linkUrl.value = item.link_url || "";
+  itemForm.elements.audioUrl.value = item.audio_url || "";
   itemForm.elements.sortOrder.value = String(item.sort_order ?? 0);
   itemForm.elements.isPublished.checked = item.is_published !== false;
   editorTitle.textContent = "编辑内容";
@@ -219,6 +222,7 @@ itemForm.addEventListener("submit", async (event) => {
     subtitle: String(formData.get("subtitle") || "").trim(),
     description: String(formData.get("description") || "").trim(),
     link_url: String(formData.get("linkUrl") || "").trim() || null,
+    audio_url: String(formData.get("audioUrl") || "").trim() || null,
     sort_order: Number(formData.get("sortOrder")) || 0,
     is_published: formData.get("isPublished") === "on",
   };
